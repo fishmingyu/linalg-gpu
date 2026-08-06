@@ -1,0 +1,29 @@
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 1 {'batch': 1024, 'n': 64, 'cond': 2, 'seed': 41064}
+SUMMARY launches=1 event_sum_us=22.080 families=1
+KERNEL count=1 sum_us=22.080 mean_us=22.080 _potrf64_nvvm_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 5 {'batch': 640, 'n': 512, 'cond': 2, 'seed': 510512}
+SUMMARY launches=2 event_sum_us=545.979 families=2
+KERNEL count=1 sum_us=397.212 mean_us=397.212 _one_cta_poly64_c166
+KERNEL count=1 sum_us=148.767 mean_us=148.767 _n512_tma_strict_upper_zero64_gpu0
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 9 {'batch': 8, 'n': 2048, 'cond': 2, 'seed': 512048}
+SUMMARY launches=25 event_sum_us=501.961 families=9
+KERNEL count=7 sum_us=233.604 mean_us=33.372 _first_two_trsm_second_owner_kernel
+KERNEL count=7 sum_us=96.610 mean_us=13.801 _trsm256_fused_dual_tail_pdl_kernel
+KERNEL count=3 sum_us=61.025 mean_us=20.342 _case9_history139_packed_kernel
+KERNEL count=3 sum_us=46.689 mean_us=15.563 _case9_history139_integrated_kernel
+KERNEL count=1 sum_us=21.921 mean_us=21.921 _final_history_owner_tma_kernel
+KERNEL count=1 sum_us=13.440 mean_us=13.440 _factor128_owner_pdl_kernel
+KERNEL count=1 sum_us=11.872 mean_us=11.872 _zero_strict_upper_resident_batch_pdl_kernel
+KERNEL count=1 sum_us=10.784 mean_us=10.784 _case9_panel0_init_kernel
+KERNEL count=1 sum_us=6.016 mean_us=6.016 _trsm128_wait_pdl_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 13 {'batch': 1, 'n': 16384, 'cond': 2, 'seed': 48284}
+SUMMARY launches=12 event_sum_us=1044.865 families=5
+KERNEL count=3 sum_us=358.593 mean_us=119.531 _left_panel_diagonal_solve_packed_fp4_raw_fp8_onewave_fp16_current_gpu0
+KERNEL count=3 sum_us=311.968 mean_us=103.989 _raw_e4m3_tail_n256_prebuilt_nowait_gpu1
+KERNEL count=4 sum_us=137.024 mean_us=34.256 _raw_e4m3_triangle_prebuilt_early_gpu1
+KERNEL count=1 sum_us=129.920 mean_us=129.920 _first_panel_factor_fp8_fp4_onewave_fp16_current_gpu0
+KERNEL count=1 sum_us=107.360 mean_us=107.360 _n16384_clear_and_descriptor_gpu1

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "description": "Known benchmark-distribution failures collected before the 2026-07-09 repair reset. Rotations use eval._combine and benchmark inputs use evaluator seed+42 semantics.",
+  "cases": [
+    {"id": "dense512_a", "batch": 640, "n": 512, "cond": 2, "base_seed": 1029, "case": "dense", "rotation": 973468024},
+    {"id": "dense512_b", "batch": 640, "n": 512, "cond": 2, "base_seed": 1029, "case": "dense", "rotation": 81653275},
+    {"id": "dense512_c", "batch": 640, "n": 512, "cond": 2, "base_seed": 1029, "case": "dense", "rotation": 1590461557},
+    {"id": "dense512_d", "batch": 640, "n": 512, "cond": 2, "base_seed": 1029, "case": "dense", "rotation": 2035400979},
+    {"id": "dense512_e", "batch": 640, "n": 512, "cond": 2, "base_seed": 1029, "case": "dense", "rotation": 1424516890},
+    {"id": "dense1024", "batch": 60, "n": 1024, "cond": 2, "base_seed": 75342, "case": "dense", "rotation": 1831643269},
+    {"id": "dense2048_a", "batch": 8, "n": 2048, "cond": 1, "base_seed": 224466, "case": "dense", "rotation": 1793056146},
+    {"id": "dense2048_b", "batch": 8, "n": 2048, "cond": 1, "base_seed": 224466, "case": "dense", "rotation": 340606546},
+    {"id": "dense2048_c", "batch": 8, "n": 2048, "cond": 1, "base_seed": 224466, "case": "dense", "rotation": 63844836},
+    {"id": "mixed512_eigen", "batch": 640, "n": 512, "cond": 2, "base_seed": 770001, "case": "mixed", "rotation": 2136432585},
+    {"id": "mixed512_orth", "batch": 640, "n": 512, "cond": 2, "base_seed": 770001, "case": "mixed", "rotation": 1700486555},
+    {"id": "mixed512_new", "batch": 640, "n": 512, "cond": 2, "base_seed": 770001, "case": "mixed", "rotation": 615532885},
+    {"id": "mixed1024", "batch": 60, "n": 1024, "cond": 2, "base_seed": 770002, "case": "mixed", "rotation": 1700486555},
+    {"id": "mixed1024_new", "batch": 60, "n": 1024, "cond": 2, "base_seed": 770002, "case": "mixed", "rotation": 851322177},
+    {"id": "clustered512", "batch": 640, "n": 512, "cond": 0, "base_seed": 770004, "case": "clustered", "rotation": 1909911418},
+    {"id": "nearrank1024_a", "batch": 60, "n": 1024, "cond": 0, "base_seed": 770005, "case": "nearrank", "rotation": 1729511213},
+    {"id": "nearrank1024_b", "batch": 60, "n": 1024, "cond": 0, "base_seed": 770005, "case": "nearrank", "rotation": 1012900098},
+    {"id": "lapack512_new", "batch": 640, "n": 512, "cond": 0, "base_seed": 780001, "case": "lapack_dense_even_spectrum", "rotation": 2093207570},
+    {"id": "lapack1024_orth", "batch": 60, "n": 1024, "cond": 0, "base_seed": 780007, "case": "lapack_dense_geometric_spectrum", "rotation": 1504046283},
+    {"id": "lapack1024_eigen", "batch": 60, "n": 1024, "cond": 0, "base_seed": 780007, "case": "lapack_dense_geometric_spectrum", "rotation": 1074474898},
+    {"id": "n352_new", "batch": 40, "n": 352, "cond": 1, "base_seed": 123456, "case": "dense", "rotation": 851322177, "benchmark_input_index": 7},
+    {"id": "n352_new_b", "batch": 40, "n": 352, "cond": 1, "base_seed": 123456, "case": "dense", "rotation": 942849293, "benchmark_input_index": 2},
+    {"id": "n176_new", "batch": 40, "n": 176, "cond": 1, "base_seed": 423011, "case": "dense", "rotation": 535085762, "benchmark_input_index": 19}
+  ]
+}

@@ -1,0 +1,13 @@
+PROGRESS 500
+PROGRESS 1000
+PROGRESS 1500
+PROGRESS 2000
+PROGRESS 2500
+PROGRESS 3000
+PROGRESS 3500
+PROGRESS 4000
+PROGRESS 4500
+PROGRESS 5000
+B1 (True, 'scaled_reconstruction_residual=17.8; batch=1; n=4096')
+B2 (True, 'scaled_reconstruction_residual=19.3; batch=2; n=4096')
+SUMMARY 5000

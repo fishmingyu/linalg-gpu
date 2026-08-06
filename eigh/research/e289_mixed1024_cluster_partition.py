@@ -1,0 +1,107 @@
+"""Add the analytic clustered subgroup to the E287 mixed1024 partition."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+
+import torch
+
+import eval as eigh_eval
+import submission as sub
+from reference import check_implementation, generate_input
+from research.benchmark_inputs import benchmark_input_seed
+from research.e288_clustered1024_specialist import clustered1024
+
+
+@torch.no_grad()
+def partition(data: torch.Tensor, repeated: torch.Tensor, stats: torch.Tensor):
+    trace = stats[:, 0]
+    frobenius_squared = stats[:, 1].clamp_min(1.0e-30)
+    dynamic = stats[:, 3] / stats[:, 2].clamp_min(1.0e-30)
+    ratio = trace / frobenius_squared.sqrt()
+    dense = (
+        (dynamic > 1.0e3)
+        & (dynamic < 1.0e6)
+        & (ratio.abs() < 0.5)
+    )
+    clustered = (
+        (dynamic < 1.01)
+        & (ratio > 10.0)
+        & (ratio < 12.0)
+        & ~dense
+    )
+    repeated = repeated & ~dense & ~clustered
+    exact = ~(dense | repeated | clustered)
+    print(
+        f"dense={int(dense.sum())} repeated={int(repeated.sum())} "
+        f"clustered={int(clustered.sum())} exact={int(exact.sum())}",
+        flush=True,
+    )
+    vectors = torch.empty_like(data)
+    values = torch.empty(data.shape[:-1], device=data.device)
+    if bool(dense.any().item()):
+        q, l = sub._dense_1024_specialized(
+            data[dense].contiguous(), low_precision_sign=True
+        )
+        vectors[dense], values[dense] = q, l
+    if bool(repeated.any().item()):
+        local = data[repeated].contiguous()
+        q, l = sub.mixed_repeated_krylov_eigh(local, seed_width=112)
+        previous = torch.get_float32_matmul_precision()
+        torch.set_float32_matmul_precision("highest")
+        eye = torch.eye(1024, device=data.device).expand(q.shape[0], -1, -1)
+        q = 0.5 * q @ (3.0 * eye - q.mT @ q)
+        torch.set_float32_matmul_precision(previous)
+        vectors[repeated], values[repeated] = q, l
+    if bool(clustered.any().item()):
+        q, l = clustered1024(data[clustered].contiguous())
+        vectors[clustered], values[clustered] = q, l
+    if bool(exact.any().item()):
+        l, q = torch.linalg.eigh(data[exact].contiguous())
+        vectors[exact], values[exact] = q, l
+    return vectors, values
+
+
+@contextmanager
+def patched():
+    original = sub._mixed_1024_repeated_partitioned
+    sub._mixed_1024_repeated_partitioned = partition
+    try:
+        yield
+    finally:
+        sub._mixed_1024_repeated_partitioned = original
+
+
+@torch.no_grad()
+def main() -> None:
+    declared = {
+        "batch": 60,
+        "n": 1024,
+        "cond": 2,
+        "case": "mixed",
+        "seed": 770002,
+    }
+    direct = dict(declared)
+    direct["seed"] = benchmark_input_seed(declared["seed"])
+    matrix = generate_input(**direct)
+    with patched():
+        output = sub.custom_kernel(matrix)
+        print(f"correct={check_implementation(matrix, output)}", flush=True)
+        spec = "; ".join(f"{key}: {value}" for key, value in declared.items())
+        stats = eigh_eval._run_single_benchmark(
+            eigh_eval.TestCase(args=declared, spec=spec),
+            recheck=False,
+            max_repeats=10,
+            max_time_ns=2.0e9,
+        )
+        print(stats, flush=True)
+        if isinstance(stats, eigh_eval.Stats):
+            print(
+                f"mean_ms={stats.mean / 1e6:.6f} "
+                f"best_ms={stats.best / 1e6:.6f}",
+                flush=True,
+            )
+
+
+if __name__ == "__main__":
+    main()

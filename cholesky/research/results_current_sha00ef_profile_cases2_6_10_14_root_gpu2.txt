@@ -1,0 +1,40 @@
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 2 {'batch': 256, 'n': 128, 'cond': 2, 'seed': 41128}
+SUMMARY launches=1 event_sum_us=63.295 families=1
+KERNEL count=1 sum_us=63.295 mean_us=63.295 _potrf128_shared_dual_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 6 {'batch': 4, 'n': 1024, 'cond': 2, 'seed': 42024}
+SUMMARY launches=7 event_sum_us=290.779 families=7
+KERNEL count=1 sum_us=143.614 mean_us=143.614 _persistent_jacobi_kernel
+KERNEL count=1 sum_us=87.775 mean_us=87.775 _validation_certified_cross_alpha48_gpu0
+KERNEL count=1 sum_us=49.791 mean_us=49.791 _validation_guarded_anchor48_gpu0
+KERNEL count=1 sum_us=3.296 mean_us=3.296 _validation_guarded_finish48_gpu0
+KERNEL count=1 sum_us=2.592 mean_us=2.592 _validation_guarded_factor_gram_prefix48_root
+KERNEL count=1 sum_us=2.496 mean_us=2.496 _validation_guarded_chunk_generator48_gpu0
+KERNEL count=1 sum_us=1.215 mean_us=1.215 _zero_flags_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 10 {'batch': 1, 'n': 4096, 'cond': 2, 'seed': 48096}
+SUMMARY launches=17 event_sum_us=246.819 families=15
+KERNEL count=2 sum_us=80.674 mean_us=40.337 _jacobi_cholesky_iteration_weighted_tma_kernel
+KERNEL count=2 sum_us=56.672 mean_us=28.336 _raw_e4_manual_direct_wave_n4096_gpu0
+KERNEL count=1 sum_us=39.585 mean_us=39.585 _jacobi_final_sparse_release_unpack_kernel
+KERNEL count=1 sum_us=23.200 mean_us=23.200 _jacobi_hybrid_history_bridge_kernel
+KERNEL count=1 sum_us=14.368 mean_us=14.368 _jacobi_initialize_packed_e4_lower_kernel_gpu0
+KERNEL count=1 sum_us=7.008 mean_us=7.008 _unpack_packed_prefix_bitmask_terminal_n4096_b2_kernel
+KERNEL count=1 sum_us=6.464 mean_us=6.464 _zero_upper_resident_pdl_kernel
+KERNEL count=1 sum_us=2.880 mean_us=2.880 _build_shared_e4_descriptor_pair_n4096_gpu0
+KERNEL count=1 sum_us=2.752 mean_us=2.752 _validation_guarded_finish48_gpu0
+KERNEL count=1 sum_us=2.496 mean_us=2.496 _validation_certified_cross_alpha48_gpu0
+KERNEL count=1 sum_us=2.464 mean_us=2.464 _build_shared_fp16_descriptor_pair
+KERNEL count=1 sum_us=2.432 mean_us=2.432 _validation_guarded_chunk_generator48_gpu0
+KERNEL count=1 sum_us=2.400 mean_us=2.400 _validation_guarded_factor_gram_prefix48_root
+KERNEL count=1 sum_us=1.920 mean_us=1.920 _jacobi_initialize_weighted_sparse_mappings_kernel
+KERNEL count=1 sum_us=1.504 mean_us=1.504 _validation_guarded_anchor48_gpu0
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 14 {'batch': 1, 'n': 32768, 'cond': 2, 'seed': 48368}
+SUMMARY launches=6 event_sum_us=2565.120 families=5
+KERNEL count=1 sum_us=1024.096 mean_us=1024.096 _n32768_left_panel_diagonal_solve_packed_fp4_raw_pair112_common_kernel
+KERNEL count=2 sum_us=674.048 mean_us=337.024 _n32768_left_panel_diagonal_solve_packed_fp4_raw_common_kernel
+KERNEL count=1 sum_us=443.168 mean_us=443.168 _n32768_middle_pair248_kernel_gpu2
+KERNEL count=1 sum_us=301.568 mean_us=301.568 _zero_strict_upper_pdl_kernel
+KERNEL count=1 sum_us=122.240 mean_us=122.240 _first_panel_diagonal_solve_packed_fp4_kernel

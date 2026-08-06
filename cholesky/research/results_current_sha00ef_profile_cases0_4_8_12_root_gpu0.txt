@@ -1,0 +1,30 @@
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 0 {'batch': 4096, 'n': 32, 'cond': 2, 'seed': 41032}
+SUMMARY launches=1 event_sum_us=13.440 families=1
+KERNEL count=1 sum_us=13.440 mean_us=13.440 _potrf32_scheduled_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 4 {'batch': 16, 'n': 512, 'cond': 2, 'seed': 41512}
+SUMMARY launches=8 event_sum_us=95.781 families=4
+KERNEL count=3 sum_us=57.986 mean_us=19.329 _validation_guarded_potrf128_trsm_n512_gpu2
+KERNEL count=1 sum_us=17.185 mean_us=17.185 _first_panel_direct_factor_solve_kernel
+KERNEL count=3 sum_us=16.450 mean_us=5.483 _validation_guarded_left_panel_n512_gpu2
+KERNEL count=1 sum_us=4.160 mean_us=4.160 _terminal_zero_upper_resident_medium_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 8 {'batch': 2, 'n': 2048, 'cond': 2, 'seed': 44048}
+SUMMARY launches=8 event_sum_us=650.062 families=8
+KERNEL count=1 sum_us=155.908 mean_us=155.908 _persistent_jacobi_n2048_relaxed_kernel
+KERNEL count=1 sum_us=112.994 mean_us=112.994 _persistent_jacobi_n2048_relaxed_tail_kernel
+KERNEL count=1 sum_us=111.298 mean_us=111.298 _validation_certified_cross_alpha48_gpu0
+KERNEL count=1 sum_us=109.922 mean_us=109.922 _validation_guarded_anchor48_gpu0
+KERNEL count=1 sum_us=89.378 mean_us=89.378 _validation_guarded_factor_gram_prefix48_root
+KERNEL count=1 sum_us=53.058 mean_us=53.058 _validation_guarded_chunk_generator48_gpu0
+KERNEL count=1 sum_us=16.032 mean_us=16.032 _validation_guarded_finish48_gpu0
+KERNEL count=1 sum_us=1.472 mean_us=1.472 _zero_flags_signal_n2048_backing_kernel
+SHA 00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293
+CASE 12 {'batch': 1, 'n': 8192, 'cond': 2, 'seed': 48192}
+SUMMARY launches=5 event_sum_us=456.068 families=5
+KERNEL count=1 sum_us=144.450 mean_us=144.450 _causal_raw_e4_g2_tuned_gpu0
+KERNEL count=1 sum_us=142.497 mean_us=142.497 _causal_raw_e4_g1_tuned_gpu0
+KERNEL count=1 sum_us=109.953 mean_us=109.953 _causal_raw_e4_mixed_single_g0_gpu0
+KERNEL count=1 sum_us=39.392 mean_us=39.392 _pack_q0_mixed_single_gpu0
+KERNEL count=1 sum_us=19.776 mean_us=19.776 _zero_strict_upper_tiles_kernel

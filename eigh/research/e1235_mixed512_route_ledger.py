@@ -1,0 +1,38 @@
+"""E1235: refresh the route-inclusive mixed512 ledger on E1233."""
+
+from research import e1008b_mixed512_route_ledger as profile
+
+
+def current_route_masks(data):
+    """Reconstruct route masks removed by production dead-code elimination."""
+    _, stats = profile.sub._e154_fused_n512_route(data)
+    batch = data.shape[0]
+    route_ids = profile.torch.empty(
+        (batch,), device=data.device, dtype=profile.torch.int32
+    )
+    counts = profile.torch.zeros(
+        (9,), device=data.device, dtype=profile.torch.int32
+    )
+    profile.sub._e185_mixed512_route_ids_kernel[(1,)](
+        stats,
+        route_ids,
+        counts,
+        batch=batch,
+        BLOCK=1 << (batch - 1).bit_length(),
+        num_warps=8,
+        num_stages=1,
+    )
+    return {f"route_{route}": route_ids == route for route in range(9)}
+
+
+profile.EXPECTED = (
+    "30db6df4f40595e52714820c3755cd32246de0b65dc008c65782af75fd8ca01c"
+)
+profile.OUTPUT = (
+    profile.ROOT / "results/e1235_mixed512_route_ledger_30db6df4.json"
+)
+profile.sub.mixed_profile_masks = current_route_masks
+
+
+if __name__ == "__main__":
+    profile.main()

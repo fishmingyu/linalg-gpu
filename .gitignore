@@ -1,0 +1,11 @@
+# Local Python environments and package cache
+.uv-cache/
+.python/
+.build/
+**/.venv/
+__pycache__/
+*.py[cod]
+
+# Local replay/profile outputs
+*.chrome.json
+linalg/traces/*.json

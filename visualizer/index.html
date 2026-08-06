@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linalg trace recap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">LINEAR ALGEBRA · GPU EXECUTION</p><h1>Tile → DAG → timeline</h1></div>
+    <p class="lede">同一份事件数据的三种投影。先看算法依赖，再看 GPU 是否真的被喂满。</p>
+  </header>
+  <main>
+    <section class="controls" aria-label="trace controls">
+      <label>算法 <select id="algorithm"><option value="cholesky">Cholesky</option><option value="qr">QR</option><option value="eigh">Eigh phases</option></select></label>
+      <label>Tiles <input id="tiles" type="range" min="3" max="6" value="5"><output id="tile-value">5×5</output></label>
+      <label class="toggle"><input id="lookahead" type="checkbox"> Lookahead</label>
+      <label>时刻 <input id="scrubber" type="range" min="0" max="1" value="1" step="0.001"><output id="time-value"></output></label>
+      <button id="play">播放</button>
+      <label class="import">导入真实 trace <input id="trace-file" type="file" accept="application/json,.json"></label>
+    </section>
+    <p id="trace-note" class="note"></p>
+    <section id="matrix-card" class="card"><div class="card-title"><h2>Tile replay</h2><span id="legend"></span></div><svg id="matrix" viewBox="0 0 600 360" role="img" aria-label="tile matrix replay"></svg></section>
+    <section id="dag-card" class="card"><div class="card-title"><h2>Dependency DAG</h2><span>亮起的节点已完成；边来自 <code>depends_on</code></span></div><svg id="dag" viewBox="0 0 900 420" role="img" aria-label="task dependency graph"></svg></section>
+    <section id="gantt-card" class="card"><div class="card-title"><h2>GPU timeline</h2><span>空白是没有可执行工作的时间，而不是装饰</span></div><svg id="gantt" viewBox="0 0 900 260" role="img" aria-label="stream timeline"></svg></section>
+    <section id="eigh-card" class="card hidden"><div class="card-title"><h2>Eigh phase breakdown</h2><span>不要误画成 tile 消元动画</span></div><div id="phases"></div></section>
+    <section class="card takeaway"><h2 id="takeaway-title"></h2><p id="takeaway"></p></section>
+  </main>
+  <footer>Logical traces are generated from tiled task rules. For profiler traces, emit the JSON schema in <code>../demos/trace-schema.json</code> and import it here.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
