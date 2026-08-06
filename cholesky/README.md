@@ -44,10 +44,9 @@ mixed-precision causal-panel methods and guarded large-size routes. The classic
 POTRF/TRSM/SYRK/GEMM tile graph remains the right teaching model, but it should
 not be presented as a literal profiler trace of this fused implementation.
 
-Start with the concise handoff in
-[`reports/08_final_handoff.md`](reports/08_final_handoff.md), then use
-[`reports/FINAL_REPORT.md`](reports/FINAL_REPORT.md) for the full technical
-account. The report index marks older links and measurements explicitly.
+Start with [`reports/TECHNICAL_REPORT.md`](reports/TECHNICAL_REPORT.md) for the
+curated technical account. The original long-form notes remain available on
+the `research-history` branch.
 
 ## Research history
 

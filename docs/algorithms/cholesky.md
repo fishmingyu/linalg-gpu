@@ -1,30 +1,56 @@
-# Cholesky recap：正定性带来的三角平方根
+# Cholesky recap: the triangular square root of an SPD matrix
 
-## 先记住什么
+## Mathematical contract
 
-对实对称正定矩阵 `A`，存在唯一的下三角矩阵 `L`（对角元为正），使得
+Every real symmetric positive-definite matrix `A` has a unique
+lower-triangular factor `L` with positive diagonal entries such that
 
-`A = LL^T`。
+`A = LL^T`.
 
-它比通用 LU 更少工作量，并直接给出一系列稳定的三角求解步骤。关键前提不是“看起来对称”，而是严格正定：对任何非零 `x`，都有 `x^TAx > 0`。半正定或不定矩阵可能在分解中遇到非正 pivot。
+Cholesky requires less work than a general LU factorization and leads directly
+to stable triangular solves. Its important precondition is positive
+definiteness, not merely symmetry: `x^TAx > 0` for every nonzero `x`.
+Semidefinite or indefinite inputs can encounter a non-positive pivot.
 
-## 从数学到实现
+## From equations to GPU tasks
 
-按块分解可写为
+Partition one blocked step as
 
-`A = [[A11, A21^T], [A21, A22]]`，先分解 `A11 = L11 L11^T`，再求
-`L21 = A21 L11^{-T}`，最后对 Schur complement 做更新：
-`A22 ← A22 - L21L21^T`。
+`A = [[A11, A21^T], [A21, A22]]`.
 
-这解释了 GPU 的自然结构：对角块需要可靠的 `potrf`，面板是 triangular solve，尾部是对称 rank-k/GEMM 更新。该项目的生产 checkpoint 是单文件 `submission.py`；报告会区分已完成线上 gate 的路径和仅有局部优势的研究候选。
+The step computes:
 
-## 怎么运行与验证
+1. `A11 = L11 L11^T`;
+2. `L21 = A21 L11^-T`;
+3. `A22 <- A22 - L21 L21^T`.
+
+This produces the familiar tile vocabulary:
+
+| Task | Role | Typical GPU character |
+|---|---|---|
+| POTRF | factor the diagonal tile | small, sequential, on the critical path |
+| TRSM | solve the tile column | exposes the next update frontier |
+| SYRK | update diagonal trailing tiles | compute-intensive |
+| GEMM | update off-diagonal trailing tiles | wide and compute-intensive |
+
+The diagonal panel limits progress while the trailing update provides abundant
+parallel matrix multiplication. Lookahead overlaps the next panel with
+remaining updates. Cholesky has a comparatively short critical path because
+there is no pivot search and fewer panel constraints than LU or QR.
+
+The production checkpoint is a single frozen `submission.py` containing a
+shape-specialized, heavily fused portfolio. The four-color tile diagram is a
+teaching projection, not a claim about its literal launch boundaries.
+
+## Run and validate
+
+Run the small mathematical demonstration with:
 
 ```sh
 qr/.venv/bin/python demo/math/recap.py --operation cholesky
 ```
 
-目标 CUDA 环境中，按项目根 README 建立 `uv` 环境后：
+Run the production gates on the target CUDA environment with:
 
 ```sh
 make cholesky-smoke
@@ -32,4 +58,13 @@ cholesky/.venv/bin/python cholesky/run_official.py --correctness
 cholesky/.venv/bin/python cholesky/run_official.py --bench --repeats 20
 ```
 
-至少同时检查 `||A - LL^T||`、`L` 的下三角结构与正对角元。对实际数据，遇到失败应先确认正定性或考虑正则化，而不是把失败当作普通数值误差。本地 harness 的输入/检查契约来自公开 reference commit，但原官方 evaluator 未在导入快照中，因此性能结果始终标记为 **local evaluator-compatible**；具体边界见 [`REPRODUCING.md`](../../REPRODUCING.md)。
+Validation must check reconstruction `||A - LL^T||`, strict upper-triangle
+zeros, finite values, and a positive diagonal. If a real input fails, confirm
+positive definiteness or choose an explicit regularization policy rather than
+treating the failure as ordinary roundoff.
+
+The input and checking contract comes from a public reference commit, but the
+original official evaluator was missing from the imported snapshot. Local
+performance is therefore labeled **local evaluator-compatible**. See
+[`../../REPRODUCING.md`](../../REPRODUCING.md) and the
+[`production technical report`](../../cholesky/reports/TECHNICAL_REPORT.md).

@@ -1,37 +1,65 @@
-# Eigh recap：对称性、正交谱分解与分治
+# Eigh recap: symmetry and orthogonal spectral decomposition
 
-## 先记住什么
+## Mathematical contract
 
-若 `A = A^T` 是实对称矩阵，则存在正交矩阵 `Q` 与实对角矩阵 `Λ`，使
+If `A = A^T` is real and symmetric, an orthogonal matrix `Q` and a real
+diagonal matrix `Λ` exist such that
 
-`A = QΛQ^T`。
+`A = QΛQ^T`.
 
-`Λ` 的对角线是特征值，`Q` 的列是对应特征向量。对称性保证特征值为实数且可以选取正交特征向量；这也是 `eigh` 与一般 `eig` 的根本区别。
+The diagonal entries of `Λ` are the eigenvalues; the columns of `Q` are the
+corresponding eigenvectors. Symmetry guarantees real eigenvalues and permits an
+orthonormal eigenbasis, which is the essential difference between `eigh` and
+a general `eig` operation.
 
-当前 submission 的接口是 `custom_kernel(data) -> (Q, L)`：输入为批量 CUDA FP32 对称矩阵，输出的 `Q` 按列存特征向量，`L` 为升序 FP32 特征值。
+The production interface is `custom_kernel(data) -> (Q, eigenvalues)` for
+batches of CUDA FP32 symmetric matrices. Eigenvalues are ascending, and
+eigenvectors are stored by column.
 
-## 从数学到实现
+## A phase model, not a tile elimination
 
-典型主线是先用正交相似变换把稠密对称矩阵规约为带状或三对角结构，再解小而结构化的谱问题，最后把特征向量反变换回来。任一步近似都必须保住两条不变量：
+A conventional dense symmetric eigensolver has three phases:
 
-- 谱残差：`||AQ - QΛ||`；
-- 正交性：`||Q^TQ - I||`。
+1. reduce the full matrix to band form and then tridiagonal form;
+2. solve the structured tridiagonal eigenproblem;
+3. back-transform the eigenvectors.
 
-这个项目按 shape 和输入结构调度不同的规约、谱求解、修复/guard 路径。读源码时优先从 [`eigh/README.md`](../../eigh/README.md)、[`eigh/reports/README.md`](../../eigh/reports/README.md) 和 production artifact 开始。完整实验史保存在 `research-history` 分支，不进入主阅读路径。
+The reduction is difficult to feed efficiently to a GPU when scalar
+Householder work dominates. A two-stage full-to-band-to-tridiagonal algorithm
+trades extra transformations for more BLAS-3 work. The structured eigensolve
+has different scaling and dependencies, while the back-transform is again
+matrix-multiplication friendly.
 
-## 怎么运行与验证
+This is why the Demo gives Eigh a phase view instead of pretending it follows a
+Cholesky-shaped tile DAG. Phase widths represent timing only when they come
+from imported instrumentation.
 
-先运行基础数学 demo：
+The production artifact also selects alternative spectral-divide, low-rank,
+and guarded specialist routes by shape and matrix-derived structure. Every
+approximate route must preserve two invariants:
+
+- spectral residual: `||AQ - QΛ||`;
+- orthogonality: `||Q^TQ - I||`.
+
+See [`eigh/reports/ALGORITHM_NOTES.md`](../../eigh/reports/ALGORITHM_NOTES.md)
+for the exact production route map.
+
+## Run and validate
+
+Run the small mathematical demonstration with:
 
 ```sh
 qr/.venv/bin/python demo/math/recap.py --operation eigh
 ```
 
-目标环境为 GB200 / CUDA 13；项目内的环境与正式检查命令在根 `README.md`。最小本地单元测试是：
+Run the production gates on the target CUDA environment with:
 
 ```sh
 make eigh-smoke
 python3 scripts/reproduce.py public --algorithm eigh
 ```
 
-特征值升序、残差和 `Q` 的正交性都属于接口，而不仅是测试细节。
+Sorted eigenvalues, residual, and orthogonality are all part of the public
+interface. The full experiment history remains on `research-history`; the
+main reading path starts at [`eigh/README.md`](../../eigh/README.md) and
+[`eigh/reports/README.md`](../../eigh/reports/README.md).

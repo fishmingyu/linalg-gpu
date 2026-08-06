@@ -1,14 +1,32 @@
 # Curated Eigh reports
 
-Read in this order:
+## Production reading path
 
-1. [`E3631_R1_E3629_HYBRID_20260717.md`](E3631_R1_E3629_HYBRID_20260717.md): production hybrid, route composition and validation;
-2. [`REFERENCE_R1_R2_REVIEW_20260716.md`](REFERENCE_R1_R2_REVIEW_20260716.md): scientific comparison of the imported solver families and compliance risks;
-3. [`CORE_TRANSFORMATIONS.md`](CORE_TRANSFORMATIONS.md): mathematical transformations;
-4. [`OPTIMIZATION_PRINCIPLES.md`](OPTIMIZATION_PRINCIPLES.md): reusable GPU optimization principles;
-5. [`LESSONS_LEARNED_20260711.md`](LESSONS_LEARNED_20260711.md): reusable lessons from the earlier optimization cycle.
+1. [`E3631_R1_E3629_HYBRID_20260717.md`](E3631_R1_E3629_HYBRID_20260717.md)
+   records the promoted hybrid, route composition, stream audit, and retained
+   validation.
+2. [`ALGORITHM_NOTES.md`](ALGORITHM_NOTES.md) connects the mathematical
+   contract, the conventional three-phase Eigh model, and this artifact's
+   shape-specialized routes.
+3. [`../../PROVENANCE.md`](../../PROVENANCE.md) records unresolved source
+   attribution and licensing boundaries.
 
-The experiment-by-experiment evolution report and its old plots/results live on
-branch `research-history`. Main keeps only documents that remain useful without
-that archive. Any remaining historical reference is labeled with the branch
-boundary rather than presented as an active path.
+## Historical but reusable notes
+
+- [`OPTIMIZATION_PRINCIPLES.md`](OPTIMIZATION_PRINCIPLES.md) explains work
+  reduction, fusion, dispatch, and certification. Its numerical profiles are
+  historical measurements, not timings for E3631.
+- [`LESSONS_LEARNED_20260711.md`](LESSONS_LEARNED_20260711.md) documents the
+  earlier E3156 promotion discipline and failed directions. E3156 is no longer
+  the production artifact.
+
+The experiment-by-experiment evolution, imported-family review, and original
+long-form transformation notes are preserved on `research-history`:
+
+```sh
+git show research-history:eigh/reports/REFERENCE_R1_R2_REVIEW_20260716.md
+git show research-history:eigh/reports/CORE_TRANSFORMATIONS.md
+```
+
+Main keeps an English, artifact-centered reading path; the history branch is
+the recovery boundary for earlier research context.

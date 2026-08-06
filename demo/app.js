@@ -27,21 +27,21 @@ const ROUTES = {
   cholesky: {
     hash: "59e27720c4a9b1a513865641a7c458e783f76aa9685df9e84250980ca9bf4560",
     summary:
-      "固定 benchmark shape 的 fused Triton/CUDA portfolio；小矩阵走 persistent kernel，大矩阵走 mixed-precision causal-panel 与 guarded route。",
+      "A fused Triton/CUDA portfolio for fixed benchmark shapes: persistent kernels for small matrices, and mixed-precision causal panels with guarded routes for large matrices.",
     caveat:
-      "POTRF/TRSM/SYRK/GEMM 是教学投影。production 中多个边界已融合，不能把每个彩色 tile 当成一次真实 launch。",
+      "POTRF/TRSM/SYRK/GEMM is a teaching projection. Production fuses several boundaries, so a colored tile is not necessarily one physical launch.",
     links: [
       ["artifact", "../cholesky/submission.py"],
-      ["handoff", "../cholesky/reports/08_final_handoff.md"],
+      ["technical report", "../cholesky/reports/TECHNICAL_REPORT.md"],
       ["math", "../docs/algorithms/cholesky.md"],
     ],
   },
   qr: {
     hash: "9bc07be7ed8fb53992f6e5cda1dc72301f942973e227dcba0bbc0edfdeb0136a",
     summary:
-      "shape-specialized Householder 叶子、递归 panel、compact-WY/Tensor-Core trailing update 与 guarded CholeskyQR route 的组合。",
+      "A combination of shape-specialized Householder leaves, recursive panels, compact-WY/Tensor-Core trailing updates, and a guarded CholeskyQR route.",
     caveat:
-      "四种 PLASMA tile task 解释依赖形状；production 的 full-matrix megakernel、graph replay 与融合 update 会改变物理 launch 边界。",
+      "Four PLASMA-style tile tasks explain the dependency shape. Full-matrix megakernels, graph replay, and fused production updates change physical launch boundaries.",
     links: [
       ["artifact", "../qr/submission.py"],
       ["algorithm", "../qr/ALGORITHM.md"],
@@ -51,9 +51,9 @@ const ROUTES = {
   eigh: {
     hash: "67a86e5f1b49693c1aa4acf936e171c75d42c5e9d26769952baf19233169b603",
     summary:
-      "E3631 hybrid：r1 general floor 加 E3629 的 dense、rank-deficient 与 geometric specialists，并由 shape/结构 probe 分发。",
+      "E3631 hybrid: the r1 general floor plus E3629 dense, rank-deficient, and geometric specialists, dispatched by shape and structural probes.",
     caveat:
-      "Eigh 不是 tiled elimination。规约、三对角求解与 back-transform 的 phase 占比必须来自单独 instrumentation。",
+      "Eigh is not tiled elimination. Time shares for reduction, the structured eigensolve, and back-transform require explicit phase instrumentation.",
     links: [
       ["artifact", "../eigh/submission.py"],
       ["route report", "../eigh/reports/E3631_R1_E3629_HYBRID_20260717.md"],
@@ -519,8 +519,8 @@ function renderGantt() {
   const measured = trace.source === "profiler";
   $("gantt-title").textContent = measured ? "Profiler timeline" : "Model schedule";
   $("gantt-caption").textContent = measured
-    ? "导入的测量事件；核对 artifact、环境与 case metadata"
-    : "简化调度器输出；切换 lookahead 比较空洞与总长度";
+    ? "Imported measured events; verify artifact, environment, and case metadata"
+    : "Generated scheduler output; toggle lookahead to compare idle gaps and makespan";
 }
 
 function renderEigh() {
@@ -528,19 +528,19 @@ function renderEigh() {
     {
       name: "Dense → band → tridiagonal",
       blas: "BLAS-2 pressure → BLAS-3",
-      behavior: "two-stage reduction 提高 arithmetic intensity",
+      behavior: "two-stage reduction raises arithmetic intensity",
       color: "#e76f51",
     },
     {
       name: "Tridiagonal eigensolve",
       blas: "structured solver",
-      behavior: "divide-and-conquer / MRRR 类结构化求解",
+      behavior: "structured divide-and-conquer or MRRR-style solve",
       color: "#f4a261",
     },
     {
       name: "Back-transform",
       blas: "BLAS-3 friendly",
-      behavior: "应用累计正交变换",
+      behavior: "apply the accumulated orthogonal transformations",
       color: "#4f8fe9",
     },
   ];
@@ -603,17 +603,17 @@ function renderTraceNote() {
 
 function renderTakeaway() {
   if (trace.algorithm === "qr") {
-    $("takeaway-title").textContent = "QR：更长的 panel 依赖链";
+    $("takeaway-title").textContent = "QR: a longer panel dependency chain";
     $("takeaway").textContent =
-      "GEQRT/TSQRT 串起 panel，LARFB/SSRFB 虽可形成宽 update，却必须等待 reflector。lookahead 的价值是让下一段 panel 与仍在执行的 trailing work 重叠。";
+      "GEQRT and TSQRT serialize the panel. LARFB and SSRFB expose a wide update frontier but must wait for reflectors. Lookahead overlaps the next panel with trailing work that is still running.";
   } else if (trace.algorithm === "cholesky") {
-    $("takeaway-title").textContent = "Cholesky：短关键路径，宽 trailing update";
+    $("takeaway-title").textContent = "Cholesky: a short critical path and wide trailing updates";
     $("takeaway").textContent =
-      "POTRF 与 TRSM 打开一列，随后 SYRK/GEMM 展开右下更新。打开 lookahead 后，panel lane 可以与 update lane 重叠，模型时间线的空洞和总长度随之变化。";
+      "POTRF and TRSM open one tile column, then SYRK and GEMM spread across the trailing submatrix. With lookahead, the panel lane overlaps update lanes and changes both idle gaps and model makespan.";
   } else {
-    $("takeaway-title").textContent = "Eigh：phase 与 roofline 比 tile 更诚实";
+    $("takeaway-title").textContent = "Eigh: phases and roofline position are more honest than tiles";
     $("takeaway").textContent =
-      "先区分规约、结构化 eigensolve 与 back-transform，再讨论每段的 BLAS level 和 roofline 位置。没有 phase instrumentation 时，不给三段编造百分比。";
+      "Separate reduction, the structured eigensolve, and back-transform before discussing each phase's BLAS level and roofline position. Without phase instrumentation, no timing percentages are invented.";
   }
 }
 
