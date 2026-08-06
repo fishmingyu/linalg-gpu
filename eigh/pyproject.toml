@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Local correctness and benchmark harness for GPU Mode eigh_py"
 requires-python = ">=3.12"
 dependencies = [
+    "ninja>=1.13.0",
     "numpy==2.4.6",
     "nvidia-cublas==13.1.0.3; sys_platform == 'linux'",
     "pytest==9.1.0",

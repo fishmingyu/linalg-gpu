@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-08-06T02:22:16.297179+00:00",
+  "repository_commit": "e76f9f5c3fe61d84c86578532b7902e4b3374591",
+  "repository_dirty": true,
+  "host": {
+    "platform": "Linux-6.8.0-1046-nvidia-64k-aarch64-with-glibc2.39",
+    "machine": "aarch64"
+  },
+  "cuda_visible_devices": "0,1,2,3",
+  "gpus": [
+    "NVIDIA GB200, 580.126.20, 189471 MiB, 10.0",
+    "NVIDIA GB200, 580.126.20, 189471 MiB, 10.0",
+    "NVIDIA GB200, 580.126.20, 189471 MiB, 10.0",
+    "NVIDIA GB200, 580.126.20, 189471 MiB, 10.0"
+  ],
+  "tools": {
+    "uv": "uv 0.11.23 (aarch64-unknown-linux-gnu)",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "nvidia_smi": "NVIDIA-SMI version  : 580.126.20"
+  },
+  "projects": {
+    "qr": {
+      "available": true,
+      "python": "3.12.13",
+      "torch": "2.13.0+cu130",
+      "torch_cuda": "13.0",
+      "triton": "3.7.1"
+    },
+    "eigh": {
+      "available": true,
+      "python": "3.12.13",
+      "torch": "2.12.1+cu130",
+      "torch_cuda": "13.0",
+      "triton": "3.7.1"
+    },
+    "cholesky": {
+      "available": true,
+      "python": "3.12.13",
+      "torch": "2.12.0+cu130",
+      "torch_cuda": "13.0",
+      "triton": "3.7.0"
+    }
+  }
+}

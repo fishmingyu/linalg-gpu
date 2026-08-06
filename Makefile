@@ -1,34 +1,40 @@
 UV_CACHE_DIR := $(CURDIR)/.uv-cache
 export UV_CACHE_DIR
 
-.PHONY: check demo serve qr-smoke qr-public-benchmark eigh-assembly eigh-smoke eigh-public-benchmark cholesky-smoke
+.PHONY: setup check smoke benchmark results-check math-demo serve qr-smoke eigh-smoke cholesky-smoke
+
+setup:
+	python3 scripts/bootstrap.py
 
 check:
 	python3 scripts/verify_layout.py --system
+	python3 scripts/validate_results.py
+	python3 -m json.tool demo/trace-schema.json >/dev/null
+	python3 -m json.tool results/gb200/manifest.json >/dev/null
+	python3 -m py_compile scripts/*.py demo/math/recap.py cholesky/eval.py cholesky/run_official.py cholesky/task.py
+	@if command -v node >/dev/null 2>&1; then node --check demo/app.js; else echo "SKIP: node unavailable; browser JavaScript syntax not checked"; fi
 
-demo:
-	python3 -m pip install -r demos/requirements.txt
-	python3 demos/recap.py --operation all
+smoke:
+	python3 scripts/reproduce.py smoke
+
+benchmark:
+	python3 scripts/reproduce.py public
+	python3 scripts/validate_results.py .build/reproduction
+
+results-check:
+	python3 scripts/validate_results.py
+
+math-demo:
+	qr/.venv/bin/python demo/math/recap.py --operation all
 
 serve:
-	python3 -m http.server 8000 --directory visualizer
+	python3 -m http.server 8000 --directory .
 
 qr-smoke:
-	cd qr && uv run python benchmark.py --mode test --case 20,32,1,dense,43214
-
-qr-public-benchmark:
-	mkdir -p .build
-	cd qr && uv run python benchmark.py --mode benchmark --max-repeats 20 --json-out ../.build/qr-public-benchmark.json
-
-eigh-assembly:
-	cd eigh && uv run python scripts/build_submission.py --check
+	python3 scripts/reproduce.py smoke --algorithm qr
 
 eigh-smoke:
-	cd eigh && PYTHONPATH=. uv run python benchmarks/bench_eigh.py --suite smoke-tests --mode test --continue-on-error
-
-eigh-public-benchmark:
-	mkdir -p .build
-	cd eigh && PYTHONPATH=. uv run python benchmarks/bench_eigh.py --suite official-benchmarks --mode benchmark --leaderboard-prewarm --max-repeats 20 --json-out ../.build/eigh-public-benchmark.json --continue-on-error
+	python3 scripts/reproduce.py smoke --algorithm eigh
 
 cholesky-smoke:
-	cd cholesky && uv run python smoke.py
+	python3 scripts/reproduce.py smoke --algorithm cholesky

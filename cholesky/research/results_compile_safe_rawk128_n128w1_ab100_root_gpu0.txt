@@ -1,4 +1,0 @@
-CHECK (True, 'worst relative reconstruction residual: 8.847e-05') (True, 'worst relative reconstruction residual: 8.847e-05') True
-baseline mean=76.489278 median=76.911997 best=72.768003 worst=82.079999
-candidate mean=117.988158 median=117.919996 best=115.872003 worst=119.967997
-GAIN -35.17207220957804

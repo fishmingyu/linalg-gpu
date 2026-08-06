@@ -205,7 +205,7 @@ flowchart LR
     REC --> GE[H V = M V Lambda]
 ```
 
-热路径在观测到的 `spectrum(G) in [0,3]` 上用 degree-6 polynomial 和 Paterson-Stockmeyer schedule 逼近 `B(G)`；其他 rank bucket 使用 ordered rank-one compact recurrence。它只分解 r-by-r Gram response，不做通用 n96 POTRF。完整性能与 FP64 oracle 数字见 [`GENERALIZED_EIGH_LOWRANK.md`](GENERALIZED_EIGH_LOWRANK.md)。
+热路径在观测到的 `spectrum(G) in [0,3]` 上用 degree-6 polynomial 和 Paterson-Stockmeyer schedule 逼近 `B(G)`；其他 rank bucket 使用 ordered rank-one compact recurrence。它只分解 r-by-r Gram response，不做通用 n96 POTRF。完整性能与 FP64 oracle 数字保存在 `research-history` 分支的 `eigh/reports/GENERALIZED_EIGH_LOWRANK.md`。
 
 ## 5. 精度变换与数学变换的边界
 

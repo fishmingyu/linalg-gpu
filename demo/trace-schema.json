@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tiled linear-algebra execution trace",
+  "description": "A labeled model or measured trace for the demo views.",
+  "type": "object",
+  "required": ["source", "algorithm", "tile_count", "events"],
+  "properties": {
+    "source": {"enum": ["model", "profiler"]},
+    "algorithm": {"enum": ["cholesky", "qr", "eigh"]},
+    "tile_count": {"type": "integer", "minimum": 1},
+    "artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "environment_id": {"type": "string"},
+    "case": {
+      "type": "object",
+      "required": ["batch", "n"],
+      "properties": {
+        "batch": {"type": "integer", "minimum": 1},
+        "n": {"type": "integer", "minimum": 1},
+        "profile": {"type": "string"},
+        "seed": {"type": "integer"}
+      }
+    },
+    "phases": {
+      "type": "array",
+      "description": "Optional Eigh phase measurements.",
+      "items": {
+        "type": "object",
+        "required": ["name", "duration_us"],
+        "properties": {
+          "name": {"type": "string"},
+          "duration_us": {"type": "number", "minimum": 0},
+          "blas_level": {"type": "string"},
+          "behavior": {"type": "string"},
+          "color": {"type": "string"}
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kernel", "tiles", "stream", "start_us", "end_us", "depends_on"],
+        "properties": {
+          "id": {"type": "string"},
+          "kernel": {"type": "string", "description": "e.g. POTRF, TRSM, SYRK, GEMM or QR tile-kernel name"},
+          "tiles": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}},
+          "stream": {"type": "string"},
+          "start_us": {"type": "number", "minimum": 0},
+          "end_us": {"type": "number", "minimum": 0},
+          "depends_on": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"source": {"const": "profiler"}}},
+      "then": {"required": ["artifact_sha256", "environment_id", "case"]}
+    }
+  ]
+}

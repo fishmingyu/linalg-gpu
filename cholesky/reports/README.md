@@ -35,9 +35,9 @@
 | [`00_overview.md`](00_overview.md) | 完整项目叙事 | 多个历史时间点 |
 | [`04_optimization_history.md`](04_optimization_history.md) | checkpoint 演进 | 184 μs 是本地投影 |
 | [`05_research_map.md`](05_research_map.md) | 数千个实验的索引 | 文件计数属于旧快照 |
-| [`../research/README.md`](../research/README.md) | 保留 artifact 和 gate | 候选不等于提交 |
+| `research-history:cholesky/research/README.md` | 保留 artifact 和 gate | 仅在历史分支上 |
 
-历史附录中的“当前”、具体 SHA 和局部 timing 可能对应较早快照。发生冲突时
+历史附录里指向 `../research/` 的链接只在 Git 分支 `research-history` 上可用，它们是历史引用，不是主分支入口。其中的“当前”、具体 SHA 和局部 timing 可能对应较早快照。发生冲突时
 按以下优先级：
 
 ```text

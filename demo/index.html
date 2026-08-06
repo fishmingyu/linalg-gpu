@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Linalg GPU recap</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="eyebrow">LEARN · IMPLEMENTATION · EVIDENCE</p>
+        <h1>Dependency → route → measurement</h1>
+      </div>
+      <p class="lede">
+        先用 tile 和 DAG 理解算法，再回到实际 dispatcher 与 artifact-bound
+        结果。模型、实现和测量始终分开标识。
+      </p>
+    </header>
+
+    <main>
+      <section class="controls" aria-label="trace controls">
+        <label>
+          算法
+          <select id="algorithm">
+            <option value="cholesky">Cholesky</option>
+            <option value="qr">QR</option>
+            <option value="eigh">Eigh phases</option>
+          </select>
+        </label>
+        <label>
+          Tiles
+          <input id="tiles" type="range" min="3" max="6" value="5">
+          <output id="tile-value">5×5</output>
+        </label>
+        <label class="toggle">
+          <input id="lookahead" type="checkbox">
+          Lookahead
+        </label>
+        <label>
+          时刻
+          <input id="scrubber" type="range" min="0" max="1" value="1" step="0.001">
+          <output id="time-value"></output>
+        </label>
+        <button id="play">播放</button>
+        <label class="import">
+          导入 trace
+          <input id="trace-file" type="file" accept="application/json,.json">
+        </label>
+      </section>
+
+      <p id="trace-note" class="note"></p>
+
+      <section id="implementation-card" class="card implementation-card">
+        <div class="card-title">
+          <h2>Implementation route</h2>
+          <span>当前 production artifact，不是教科书伪代码</span>
+        </div>
+        <div id="implementation"></div>
+      </section>
+
+      <section id="matrix-card" class="card">
+        <div class="card-title">
+          <h2>Tile replay</h2>
+          <span id="legend" class="legend"></span>
+        </div>
+        <svg id="matrix" viewBox="0 0 600 360" role="img" aria-label="tile matrix replay"></svg>
+      </section>
+
+      <section id="dag-card" class="card">
+        <div class="card-title">
+          <h2>Dependency DAG</h2>
+          <span>亮起的节点已完成；边来自 <code>depends_on</code></span>
+        </div>
+        <svg id="dag" viewBox="0 0 900 420" role="img" aria-label="task dependency graph"></svg>
+      </section>
+
+      <section id="gantt-card" class="card">
+        <div class="card-title">
+          <h2 id="gantt-title">Model schedule</h2>
+          <span id="gantt-caption">简化调度器输出，不是 production profiler timeline</span>
+        </div>
+        <svg id="gantt" viewBox="0 0 900 300" role="img" aria-label="stream timeline"></svg>
+      </section>
+
+      <section id="eigh-card" class="card hidden">
+        <div class="card-title">
+          <h2>Eigh phase map</h2>
+          <span>结构示意，默认宽度不代表耗时</span>
+        </div>
+        <div id="phases"></div>
+      </section>
+
+      <section class="card takeaway">
+        <h2 id="takeaway-title"></h2>
+        <p id="takeaway"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Measured evidence</h2>
+          <span>GB200 · correctness rechecked · retained raw rows</span>
+        </div>
+        <div id="benchmarks" class="benchmarks">
+          <p class="phase-note">Loading checked-in benchmark rows…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>MODEL</strong> 是生成的依赖数据；<strong>MEASURED</strong>
+      是绑定 artifact 与环境的 benchmark 或导入 profiler trace。Schema：
+      <code>demo/trace-schema.json</code>。
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

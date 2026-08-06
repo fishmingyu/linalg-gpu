@@ -1,3 +1,0 @@
-INITIAL_CAPABILITY None
-FIRST (True, 'scaled_reconstruction_residual=17; batch=4; n=1024') CAPABILITY True FAILURES 0
-REPLAY (True, 'scaled_reconstruction_residual=17; batch=4; n=1024') CAPABILITY True FAILURES 0

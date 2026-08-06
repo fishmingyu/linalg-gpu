@@ -1,78 +1,57 @@
-# Batched dense Cholesky submission
+# Batched dense Cholesky on Blackwell
 
-Single-file Blackwell/Triton implementation of batched dense FP32 Cholesky
-factorization for the GPU MODE benchmark.
+This directory contains the frozen single-file Cholesky implementation that
+completed the GPU MODE online run and reached leaderboard rank #1
+(user-confirmed).
 
-## Submission checkpoint
+## Production artifact
 
 Submit [`submission.py`](submission.py).
 
-- SHA-256:
-  `59e27720c4a9b1a513865641a7c458e783f76aa9685df9e84250980ca9bf4560`
+- SHA-256: `59e27720c4a9b1a513865641a7c458e783f76aa9685df9e84250980ca9bf4560`
 - size: 999,456 bytes
 - `submission.py` and `submission_e2e.py` are byte-identical
-- local Triton 3.7 fresh-cache gates: correctness 17/17, mini-training 8/8,
-  benchmark reconstruction 15/15, KernelGuard default/strict zero findings
-- online completion: accepted; leaderboard rank #1 (user-confirmed)
+- target: NVIDIA Blackwell / Triton 3.7.0
+- no precompiled binary and no auxiliary CUDA stream
 
-The previous SHA
-`00ef600fe6061bfa6b84830eb3446d012d850f2a96600719197c49fa4bf75293`
-had a reported online geometric mean of approximately 201 microseconds, but
-the current online verifier rejected its warp-specialized `n=2048,b=8`
-history kernel. The current checkpoint disables warp-specialized lowering
-only for the three affected case-9 history reductions on Triton 3.7.0. The
-final online run completed successfully and the user confirmed leaderboard
-rank #1. The exact final per-shape timing is not stored in this repository.
+The final accepted per-shape online timings were not retained, so this
+repository does not manufacture an online geometric mean.  Historical local
+numbers are documented as historical, not substituted for that missing result.
 
-The source is deliberately kept below the decimal 1,000,000-byte limit. It
-does not contain a precompiled binary or use an alternate CUDA execution
-queue.
+## Reproduce locally
 
-## Local environment
-
-The pinned development environment is described by `pyproject.toml` and
-`uv.lock`:
+From the repository root:
 
 ```sh
-uv sync
+make setup
+make cholesky-smoke
+cholesky/.venv/bin/python cholesky/run_official.py --correctness
+cholesky/.venv/bin/python cholesky/run_official.py --bench --repeats 20
 ```
 
-The official evaluator supplies `eval.py`. With that module on
-`PYTHONPATH`, the local harness can run correctness or the 15 public
-benchmark shapes:
+[`task.py`](task.py) mirrors the input generator and checker from
+`gpu-mode/reference-kernels` commit
+`51e22db671d36c1c76091c43c36a44546ba324a1`. [`eval.py`](eval.py) supplies the
+missing local timing loop. Because the original official evaluator was absent
+from the imported snapshot, timing results are labeled **local
+evaluator-compatible**, not official.
 
-```sh
-.venv/bin/python run_official.py --correctness
-.venv/bin/python run_official.py --bench --repeats 40
-```
+## Implementation shape
 
-## Final archive
+The artifact is a fixed-shape portfolio rather than one generic blocked POTRF.
+It dispatches among fused Triton/CUDA paths, persistent small-matrix kernels,
+mixed-precision causal-panel methods and guarded large-size routes. The classic
+POTRF/TRSM/SYRK/GEMM tile graph remains the right teaching model, but it should
+not be presented as a literal profiler trace of this fused implementation.
 
-The multi-gigabyte working archive under `research/` is intentionally not
-versioned wholesale. The commit retains the current production checkpoint,
-the strongest locally gated but online-timing-out candidate, compact gate
-evidence, and the active-tail FP4 math probes. See
-[`research/README.md`](research/README.md).
+Start with the concise handoff in
+[`reports/08_final_handoff.md`](reports/08_final_handoff.md), then use
+[`reports/FINAL_REPORT.md`](reports/FINAL_REPORT.md) for the full technical
+account. The report index marks older links and measurements explicitly.
 
-Optimization is closed after the accepted #1 result. The frozen handoff,
-including artifact identity, evidence boundaries, core techniques and
-compliance notes, is [`reports/08_final_handoff.md`](reports/08_final_handoff.md).
-Research files are historical evidence and must not replace the root
-submission without a new complete online gate.
+## Research history
 
-One post-freeze research candidate is retained separately:
-[`research/candidate_current_case9_nonws_w8s5_root.py`](research/candidate_current_case9_nonws_w8s5_root.py).
-It removes case-9 ordinary-pipeline spills and is about 4.86% faster on that
-single local case, but it has not completed a fresh public+secret online run.
-It is therefore an archive, not the recommended submission.
-
-## Technical report
-
-The authoritative Chinese project report is
-[`reports/FINAL_REPORT.md`](reports/FINAL_REPORT.md). It separates online
-measurements, local sweeps, projections, and rejected candidates, then
-summarizes the algorithms, Blackwell implementation, optimization history,
-validation, compliance, and final artifact decision.
-
-[`reports/00_overview.md`](reports/00_overview.md) is the longer historical
-narrative; `reports/01` through `07` are technical appendices.
+The experiment archive, rejected candidates and raw gates are preserved on Git
+branch `research-history` at the original curation snapshot. They are not
+production entrypoints and must not replace `submission.py` without a complete
+new gate.

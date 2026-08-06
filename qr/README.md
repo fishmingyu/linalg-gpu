@@ -28,6 +28,11 @@ This repository adds and evaluates:
 This is a derivative implementation. It does not claim the original
 wide-panel kernel design as independent work.
 
+The leaderboard page does not establish a redistribution license for the
+adapted kernel source. That license must be confirmed before treating this
+curated repository as generally redistributable; see the repository-level
+[`PROVENANCE.md`](../PROVENANCE.md).
+
 ## What “megakernel” means here
 
 “Megakernel” describes the CUDA kernel that fuses a complete Householder panel:
@@ -76,33 +81,34 @@ The concise description is:
 See [ALGORITHM.md](ALGORITHM.md) for the mathematical and implementation
 boundaries.
 
-## Verified result
+## Retained reproduction
 
-On one NVIDIA GB200 with CUDA 13 and PyTorch 2.12, two complete runs of the
-current 12-case `leaderboard-current` suite produced **0.948304 ms** and
-**0.9503 ms** geometric means. All 12 cases passed the FP32 compact-factor
-residual and orthogonality gates against the original FP32 inputs. The table
-below records the 0.948304 ms run.
+The artifact SHA-256 is
+`9bc07be7ed8fb53992f6e5cda1dc72301f942973e227dcba0bbc0edfdeb0136a`.
+On the captured NVIDIA GB200 / CUDA 13 / Torch 2.13 environment, the retained
+20-repeat-cap run passed all 12 rows at a **0.951930 ms** mean geomean. Every
+row rechecked the FP32 compact-factor residual and orthogonality gates against
+the original FP32 input. Raw rows are in
+[`results/gb200/qr-public.json`](../results/gb200/qr-public.json).
 
 | Case | Mean (ms) |
 |---|---:|
-| `b20 n32 dense` | 0.0143 |
-| `b40 n176 dense` | 0.0755 |
-| `b40 n352 dense` | 0.2446 |
-| `b640 n512 dense` | 2.6213 |
-| `b60 n1024 dense` | 1.7618 |
-| `b8 n2048 dense` | 3.0648 |
-| `b2 n4096 dense` | 5.5608 |
-| `b640 n512 mixed` | 2.8325 |
-| `b60 n1024 mixed` | 1.7601 |
-| `b640 n512 rank-deficient` | 2.2982 |
-| `b640 n512 clustered` | 1.5158 |
-| `b60 n1024 near-rank-deficient` | 1.4675 |
+| `b20 n32 dense` | 0.0147 |
+| `b40 n176 dense` | 0.0754 |
+| `b40 n352 dense` | 0.2449 |
+| `b640 n512 dense` | 2.6322 |
+| `b60 n1024 dense` | 1.7680 |
+| `b8 n2048 dense` | 3.0607 |
+| `b2 n4096 dense` | 5.5261 |
+| `b640 n512 mixed` | 2.8556 |
+| `b60 n1024 mixed` | 1.7627 |
+| `b640 n512 rank-deficient` | 2.3057 |
+| `b640 n512 clustered` | 1.5210 |
+| `b60 n1024 near-rank-deficient` | 1.4720 |
 
-The roughly 0.2% run-to-run movement is measurement variability, with the
-largest change in the very short n176 case. The score is an
-environment-specific measurement, not a portable latency guarantee or a
-guarantee that every run is below 0.950 ms.
+This is an environment-specific measurement, not a portable latency
+guarantee. Earlier 0.9483/0.9503 ms local runs remain historical context, not
+the checked-in evidence row set.
 
 ## Numerical contract
 
@@ -130,14 +136,10 @@ There are no generated candidates or historical tuning experiments here.
 
 ## Run
 
-Use a CUDA 13 development image, then install the dependencies from
-`pyproject.toml`.
+From the repository root, use the isolated environment and shared workflow:
 
-```bash
-python benchmark.py --mode test
-python benchmark.py --mode benchmark --max-repeats 10
-python benchmark.py --mode leaderboard --json-out .build/leaderboard.json
+```sh
+make setup
+make qr-smoke
+python3 scripts/reproduce.py public --algorithm qr
 ```
-
-`leaderboard` enables correctness rechecks and allows up to 1000 repeats. The
-shorter `benchmark` mode is intended for iteration, not final reporting.

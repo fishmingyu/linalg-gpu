@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it using the metadata below."
+title: "linalg-gpu: reproducible GPU linear algebra implementations and demonstrations"
+type: software
+authors:
+  - family-names: "fishmingyu"
+    email: "1661342068@qq.com"
+repository-code: "https://github.com/fishmingyu/linalg-gpu"
+date-released: 2026-08-05

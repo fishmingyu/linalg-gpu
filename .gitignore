@@ -8,4 +8,4 @@ __pycache__/
 
 # Local replay/profile outputs
 *.chrome.json
-linalg/traces/*.json
+demo/traces/local/

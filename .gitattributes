@@ -1,0 +1,4 @@
+# Frozen, byte-identified submission artifacts must not be whitespace-normalized.
+eigh/submission.py -whitespace
+cholesky/submission.py -whitespace
+cholesky/submission_e2e.py -whitespace
