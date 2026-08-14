@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,6 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
+    "Pages entrypoint": ROOT / "index.html",
+    "Pages static marker": ROOT / ".nojekyll",
     "QR production artifact": ROOT / "qr/submission.py",
     "Eigh production artifact": ROOT / "eigh/submission.py",
     "Eigh harness": ROOT / "eigh/benchmarks/bench_eigh.py",
@@ -26,8 +29,20 @@ EXPECTED = {
     "Eigh correctness": ROOT / "results/gb200/eigh-correctness.json",
     "Cholesky evidence": ROOT / "results/gb200/cholesky-public-local.json",
     "Cholesky correctness": ROOT / "results/gb200/cholesky-correctness-local.json",
+    "GPU MODE online snapshot": ROOT / "results/gb200/gpumode-online-snapshot.json",
 }
 FORBIDDEN_DIRECTORIES = ("linalg", "visualizer", "demos", "production")
+PAGES_SOURCES = (
+    ROOT / "index.html",
+    ROOT / "demo/index.html",
+    ROOT / "demo/app.js",
+    ROOT / "demo/style.css",
+)
+ROOT_RELATIVE_PATTERNS = (
+    re.compile(r'\b(?:src|href)=["\']/'),
+    re.compile(r'\bfetch\(\s*[`"\']/'),
+    re.compile(r'\burl\(\s*["\']?/'),
+)
 
 
 def system_report() -> None:
@@ -79,15 +94,26 @@ def main() -> None:
     forbidden = [name for name in FORBIDDEN_DIRECTORIES if (ROOT / name).exists()]
     source_dirs = (ROOT / "qr", ROOT / "eigh", ROOT / "cholesky")
     nested = [path for directory in source_dirs for path in directory.rglob(".git")]
-    if missing or nested or forbidden:
+    root_relative = [
+        (path, lineno)
+        for path in PAGES_SOURCES
+        for lineno, line in enumerate(path.read_text().splitlines(), 1)
+        if any(pattern.search(line) for pattern in ROOT_RELATIVE_PATTERNS)
+    ]
+    if missing or nested or forbidden or root_relative:
         for name in missing:
             print(f"MISSING: {name}")
         for name in forbidden:
             print(f"FORBIDDEN WRAPPER/LEGACY DIRECTORY: {name}")
         for path in nested:
             print(f"NESTED GIT: {path.relative_to(ROOT)}")
+        for path, lineno in root_relative:
+            print(f"PAGES ROOT-RELATIVE URL: {path.relative_to(ROOT)}:{lineno}")
         raise SystemExit(1)
-    print(f"PASS: {len(EXPECTED)} recap entrypoints present; no nested repositories")
+    print(
+        f"PASS: {len(EXPECTED)} recap entrypoints present; "
+        "no nested repositories or Pages root-relative URLs"
+    )
     if args.system:
         system_report()
 

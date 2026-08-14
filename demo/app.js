@@ -27,9 +27,22 @@ const ROUTES = {
   cholesky: {
     domain: "SPD",
     cases: "15 shapes",
-    result: "0.2573 ms",
+    result: "0.2071 ms",
     evidence: "local-compatible",
-    artifactSize: "999,456 B",
+    artifactBoundary: "LOCAL SUCCESSOR ARTIFACT",
+    artifactSize: "1,091,590 B",
+    leaderboard: {
+      rank: 1,
+      problemId: 776,
+      challenge: "Cholesky",
+      account: "zhongmingee",
+      scoreMs: 0.2015311576338281,
+      submissionId: 923166,
+      lineCount: 11103,
+      benchmarkCount: 15,
+      verified: "2026-08-14",
+      url: "https://www.gpumode.com/leaderboard/776?tab=rankings",
+    },
     problemTitle: "SPD triangular factorization",
     problemIntro:
       "Factor a real symmetric positive-definite matrix into its unique lower-triangular square root.",
@@ -69,9 +82,9 @@ const ROUTES = {
         color: "#c1ca65",
       },
     ],
-    hash: "59e27720c4a9b1a513865641a7c458e783f76aa9685df9e84250980ca9bf4560",
+    hash: "8af90018954e05509b8025d4b1b2e14c1df2620abd576377962adf979cebe45b",
     summary:
-      "A fused Triton/CUDA portfolio for fixed benchmark shapes: persistent kernels for small matrices, and mixed-precision causal panels with guarded routes for large matrices.",
+      "The current local successor is a fused Triton/CUDA portfolio for fixed benchmark shapes: persistent kernels for small matrices, and mixed-precision causal panels with guarded routes for large matrices.",
     caveat:
       "POTRF/TRSM/SYRK/GEMM is a teaching projection. Production fuses several boundaries, so a colored tile is not necessarily one physical launch.",
     links: [
@@ -85,7 +98,20 @@ const ROUTES = {
     cases: "12 shapes",
     result: "0.9519 ms",
     evidence: "evaluator-compatible",
+    artifactBoundary: "RETAINED ARTIFACT",
     artifactSize: "307,700 B",
+    leaderboard: {
+      rank: 4,
+      problemId: 774,
+      challenge: "QR v2",
+      account: "zhongmingee",
+      scoreMs: 1.438939113050809,
+      submissionId: 845164,
+      lineCount: 25793,
+      benchmarkCount: 12,
+      verified: "2026-08-14",
+      url: "https://www.gpumode.com/leaderboard/774?tab=rankings",
+    },
     problemTitle: "Compact Householder QR",
     problemIntro:
       "Compute a stable orthogonal–triangular factorization without eagerly materializing Q.",
@@ -141,7 +167,20 @@ const ROUTES = {
     cases: "13 rows",
     result: "5.9834 ms",
     evidence: "evaluator-compatible",
+    artifactBoundary: "RETAINED ARTIFACT",
     artifactSize: "993,388 B",
+    leaderboard: {
+      rank: 4,
+      problemId: 775,
+      challenge: "Symmetric Eigh",
+      account: "zhongmingee",
+      scoreMs: 6.9164725933168174,
+      submissionId: 877085,
+      lineCount: 3966,
+      benchmarkCount: 13,
+      verified: "2026-08-14",
+      url: "https://www.gpumode.com/leaderboard/775?tab=rankings",
+    },
     problemTitle: "Real-symmetric eigendecomposition",
     problemIntro:
       "Return an orthonormal eigenbasis and ascending eigenvalues for a batch of real-symmetric matrices.",
@@ -3543,6 +3582,21 @@ function chapterSpecialDiagram(type) {
   return "";
 }
 
+function renderLeaderboardCard() {
+  const leaderboard = ROUTES[trace.algorithm].leaderboard;
+  $("leaderboard-link").href = leaderboard.url;
+  $("leaderboard-link").title =
+    `GPU MODE problem ${leaderboard.problemId} ${leaderboard.challenge} B200 ranking, verified ${leaderboard.verified}`;
+  $("leaderboard-link").setAttribute(
+    "aria-label",
+    `${leaderboard.challenge}: GPU MODE B200 rank ${leaderboard.rank}, ${leaderboard.scoreMs.toFixed(6)} milliseconds, for ${leaderboard.account}`,
+  );
+  $("leaderboard-rank").textContent = `#${leaderboard.rank}`;
+  $("leaderboard-challenge").textContent = leaderboard.challenge;
+  $("leaderboard-account").textContent = leaderboard.account;
+  $("leaderboard-score").textContent = `${leaderboard.scoreMs.toFixed(6)} ms`;
+}
+
 function renderImplementation() {
   if (window.MathJax?.typesetClear) {
     window.MathJax.typesetClear([document.querySelector("main")]);
@@ -3552,6 +3606,8 @@ function renderImplementation() {
   const links = route.links
     .map(([label, href]) => `<a href="${href}">${label}</a>`)
     .join("");
+
+  renderLeaderboardCard();
 
   $("tutorial-progress").textContent = tutorial.progress;
   $("tutorial-title").innerHTML = tutorial.title;
@@ -3752,7 +3808,7 @@ function renderImplementation() {
         .join("")}
     </ol>
     <div class="route-meta">
-      <span><small>ARTIFACT</small><code>sha256 ${route.hash.slice(0, 12)}…</code></span>
+      <span><small>${route.artifactBoundary}</small><code>sha256 ${route.hash.slice(0, 12)}…</code></span>
       <nav>${links}</nav>
     </div>
   `;
@@ -4143,7 +4199,25 @@ function benchmarkLabel(algorithm, row) {
   if (algorithm === "eigh") {
     return `b${row.batch} · n${row.n} · ${row.case}`;
   }
-  return `b${row.batch} · n${row.n}`;
+  return `#${String(row.index).padStart(2, "0")} · b${row.batch} · n${row.n} · c${row.cond} · s${row.seed}`;
+}
+
+function applyOnlineSnapshot(snapshot) {
+  Object.entries(snapshot.leaderboards).forEach(([algorithm, online]) => {
+    if (!ROUTES[algorithm]) return;
+    Object.assign(ROUTES[algorithm].leaderboard, {
+      rank: online.rank,
+      problemId: online.problem_id,
+      challenge: online.display_name,
+      account: online.account,
+      scoreMs: online.score_ms,
+      submissionId: online.submission_id,
+      lineCount: online.line_count,
+      benchmarkCount: online.benchmark_count,
+      verified: snapshot.verified_on,
+      url: online.leaderboard_url,
+    });
+  });
 }
 
 async function renderBenchmarks() {
@@ -4154,13 +4228,19 @@ async function renderBenchmarks() {
     ["cholesky", "cholesky-public-local.json", true],
   ];
   try {
-    const loaded = await Promise.all(
-      suites.map(async ([algorithm, filename, local]) => {
-        const response = await fetch(`../results/gb200/${filename}`);
-        if (!response.ok) throw new Error(`${filename}: HTTP ${response.status}`);
-        return [algorithm, await response.json(), local];
-      }),
-    );
+    const loadJson = async (path) => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+      return response.json();
+    };
+    const [snapshot, ...loaded] = await Promise.all([
+      loadJson("../results/gb200/gpumode-online-snapshot.json"),
+      ...suites.map(async ([algorithm, filename, local]) => (
+        [algorithm, await loadJson(`../results/gb200/${filename}`), local]
+      )),
+    ]);
+    applyOnlineSnapshot(snapshot);
+    renderLeaderboardCard();
     target.innerHTML = loaded
       .map(([algorithm, rows, local]) => {
         const max = Math.max(...rows.map((row) => row.mean_ms));
@@ -4182,17 +4262,44 @@ async function renderBenchmarks() {
         const boundary = local
           ? '<span class="evidence-tag local">local-compatible</span>'
           : '<span class="evidence-tag">evaluator-compatible</span>';
+        const online = snapshot.leaderboards[algorithm];
+        const measurementLabel = local
+          ? "LOCAL SUCCESSOR REPLAY"
+          : "RETAINED REPOSITORY CAPTURE";
+        const scoreLabel = local
+          ? "ms · local successor mean geomean"
+          : "ms · retained mean geomean";
+        const alignmentNote = algorithm === "cholesky"
+          ? `Cases #00–#14 below preserve the official <code>(batch, n, cond, seed)</code> ordering. GPU MODE exposes ${online.line_count.toLocaleString()} source lines but no source hash, so submission ${online.submission_id} is not claimed to be byte-identical to local artifact <code>${ROUTES.cholesky.hash.slice(0, 12)}…</code>.`
+          : `The placement and online score identify submission ${online.submission_id}; the checked-in repository measurement below remains a separate evidence record.`;
         return `
           <section class="benchmark-suite" data-algorithm="${algorithm}">
             <header class="suite-head">
               <span class="suite-name">${algorithm}</span>
-              ${boundary}
+              <span class="suite-context">online competition vs checked-in evidence</span>
             </header>
+            <section class="competition-snapshot" aria-label="Original GPU MODE result">
+              <header>
+                <div><span>ORIGINAL GPU MODE RESULT</span><strong>problem ${online.problem_id} · ${online.display_name}</strong></div>
+                <a href="${online.leaderboard_url}" target="_blank" rel="noreferrer">open ranking ↗</a>
+              </header>
+              <dl>
+                <div><dt>PLACEMENT</dt><dd>#${online.rank}</dd></div>
+                <div><dt>ONLINE SCORE</dt><dd>${online.score_ms.toFixed(6)} ms</dd></div>
+                <div><dt>SUBMISSION</dt><dd>${online.submission_id}</dd></div>
+                <div><dt>OFFICIAL CASES</dt><dd>${online.benchmark_count}</dd></div>
+              </dl>
+              <p>${alignmentNote}</p>
+            </section>
+            <div class="retained-measurement-head">
+              <div><span>${measurementLabel}</span><small>sha256 ${ROUTES[algorithm].hash.slice(0, 12)}…</small></div>
+              ${boundary}
+            </div>
             <div class="suite-score">
               <strong>${geomean.toFixed(4)}</strong>
-              <span>ms<br>mean geomean</span>
+              <span>${scoreLabel}</span>
             </div>
-            <p class="suite-pass">${passed}/${rows.length} correctness pass</p>
+            <p class="suite-pass">${passed}/${rows.length} retained rows pass correctness</p>
             <div class="bench-list">${bars}</div>
           </section>
         `;
@@ -4201,7 +4308,7 @@ async function renderBenchmarks() {
     highlightBenchmark();
   } catch (error) {
     target.innerHTML = `
-      <p class="note">Cannot load measured results: ${error.message}. Serve from the repository root with <code>make serve</code>.</p>
+      <p class="note">Cannot load measured results: ${error.message}. Serve or publish the complete repository root, not the <code>demo/</code> directory alone.</p>
     `;
   }
 }

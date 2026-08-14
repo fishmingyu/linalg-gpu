@@ -85,6 +85,10 @@ boundaries.
 
 The artifact SHA-256 is
 `9bc07be7ed8fb53992f6e5cda1dc72301f942973e227dcba0bbc0edfdeb0136a`.
+The `zhongmingee` online submission is **#4 on B200** on the
+[GPU MODE QR v2 leaderboard](https://www.gpumode.com/leaderboard/774?tab=rankings),
+verified on 2026-08-14. The online placement and the retained local run are
+separate evidence records.
 On the captured NVIDIA GB200 / CUDA 13 / Torch 2.13 environment, the retained
 20-repeat-cap run passed all 12 rows at a **0.951930 ms** mean geomean. Every
 row rechecked the FP32 compact-factor residual and orthogonality gates against

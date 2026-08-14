@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "verified_on": "2026-08-14",
+  "source": "GPU MODE public leaderboard API",
+  "leaderboards": {
+    "cholesky": {
+      "problem_id": 776,
+      "challenge": "cholesky",
+      "display_name": "Cholesky",
+      "gpu": "B200",
+      "account": "zhongmingee",
+      "rank": 1,
+      "score_seconds": 0.0002015311576338281,
+      "score_ms": 0.2015311576338281,
+      "submission_id": 923166,
+      "file_name": "submission.py",
+      "line_count": 11103,
+      "submission_time": "2026-07-28T22:00:09.602599+00:00",
+      "leaderboard_url": "https://www.gpumode.com/leaderboard/776?tab=rankings",
+      "api_url": "https://www.gpumode.com/api/leaderboard/776",
+      "validation": {
+        "status": "completed",
+        "fully_validated": true,
+        "shapes_passed": 8,
+        "shapes_total": 8,
+        "contract_version": "cholesky-natural-gradient-v1"
+      },
+      "benchmark_count": 15,
+      "benchmarks": [
+        {"index": 0, "batch": 4096, "n": 32, "cond": 2, "seed": 41032},
+        {"index": 1, "batch": 1024, "n": 64, "cond": 2, "seed": 41064},
+        {"index": 2, "batch": 256, "n": 128, "cond": 2, "seed": 41128},
+        {"index": 3, "batch": 64, "n": 256, "cond": 2, "seed": 41256},
+        {"index": 4, "batch": 16, "n": 512, "cond": 2, "seed": 41512},
+        {"index": 5, "batch": 640, "n": 512, "cond": 2, "seed": 510512},
+        {"index": 6, "batch": 4, "n": 1024, "cond": 2, "seed": 42024},
+        {"index": 7, "batch": 60, "n": 1024, "cond": 2, "seed": 511024},
+        {"index": 8, "batch": 2, "n": 2048, "cond": 2, "seed": 44048},
+        {"index": 9, "batch": 8, "n": 2048, "cond": 2, "seed": 512048},
+        {"index": 10, "batch": 1, "n": 4096, "cond": 2, "seed": 48096},
+        {"index": 11, "batch": 2, "n": 4096, "cond": 2, "seed": 514096},
+        {"index": 12, "batch": 1, "n": 8192, "cond": 2, "seed": 48192},
+        {"index": 13, "batch": 1, "n": 16384, "cond": 2, "seed": 48284},
+        {"index": 14, "batch": 1, "n": 32768, "cond": 2, "seed": 48368}
+      ]
+    },
+    "eigh": {
+      "problem_id": 775,
+      "challenge": "eigh",
+      "display_name": "Symmetric Eigh",
+      "gpu": "B200",
+      "account": "zhongmingee",
+      "rank": 4,
+      "score_seconds": 0.0069164725933168174,
+      "score_ms": 6.9164725933168174,
+      "submission_id": 877085,
+      "file_name": "submission_e3593_cuppen_dense116.py",
+      "line_count": 3966,
+      "submission_time": "2026-07-14T21:01:03.474928+00:00",
+      "leaderboard_url": "https://www.gpumode.com/leaderboard/775?tab=rankings",
+      "api_url": "https://www.gpumode.com/api/leaderboard/775",
+      "benchmark_count": 13
+    },
+    "qr": {
+      "problem_id": 774,
+      "challenge": "qr_v2",
+      "display_name": "QR v2",
+      "gpu": "B200",
+      "account": "zhongmingee",
+      "rank": 4,
+      "score_seconds": 0.001438939113050809,
+      "score_ms": 1.438939113050809,
+      "submission_id": 845164,
+      "file_name": "submission.py",
+      "line_count": 25793,
+      "submission_time": "2026-06-29T22:50:33.153575+00:00",
+      "leaderboard_url": "https://www.gpumode.com/leaderboard/774?tab=rankings",
+      "api_url": "https://www.gpumode.com/api/leaderboard/774",
+      "benchmark_count": 12
+    }
+  }
+}

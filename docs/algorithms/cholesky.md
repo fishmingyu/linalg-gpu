@@ -54,8 +54,8 @@ Run the production gates on the target CUDA environment with:
 
 ```sh
 make cholesky-smoke
-cholesky/.venv/bin/python cholesky/run_official.py --correctness
-cholesky/.venv/bin/python cholesky/run_official.py --bench --repeats 20
+uv --cache-dir .uv-cache run --project cholesky python cholesky/run_official.py --correctness
+uv --cache-dir .uv-cache run --project cholesky python cholesky/run_official.py --bench --repeats 200 --no-recheck
 ```
 
 Validation must check reconstruction `||A - LL^T||`, strict upper-triangle

@@ -6,17 +6,17 @@
  */
 window.KERNEL_MICROSCOPES = {
   cholesky: {
-    caseLabel: "PUBLIC CASE · b1 · n32768",
+    caseLabel: "OFFICIAL CASE #14 · b1 · n32768 · cond2 · seed48368",
     thesis: "A 128×248 factor tile is advanced by a real Blackwell producer–consumer pipeline.",
     intro:
-      "The serial pivot has already been resolved. This microscope follows one output tile through the wide middle-panel kernel: exact program coordinates, warp roles, double-buffered operands, Tensor Core accumulation, and the event that permits each shared-memory stage to be reused.",
+      "The case identity matches the original problem-776 suite. The source landmarks explain the current local successor—not a source hash for online submission 923166—and follow one output tile through its exact program coordinates, warp roles, double-buffered operands, Tensor Core accumulation, and stage-reuse event.",
     kernel: "_n32768_middle_pair248_kernel_gpu2",
-    definitionUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L4000-L4057",
-    definitionLabel: "KERNEL · submission.py:4000–4057",
-    launchUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L5580-L5607",
-    launchLabel: "LAUNCH · submission.py:5580–5607",
-    routeUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L9481-L9482",
-    routeLabel: "DISPATCH · submission.py:9481–9482",
+    definitionUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L6169-L6228",
+    definitionLabel: "KERNEL · submission.py:6169–6228",
+    launchUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L7779-L7818",
+    launchLabel: "LAUNCH · submission.py:7779–7818",
+    routeUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L11680-L11681",
+    routeLabel: "DISPATCH · submission.py:11680–11681",
     facts: [
       ["GRID", "(pair_programs, batch)"],
       ["CTA", "256 threads · 8 warps"],

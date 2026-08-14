@@ -5,6 +5,7 @@
   "cuda": "13.0",
   "curation_base_commit": "e76f9f5c3fe61d84c86578532b7902e4b3374591",
   "environment": "results/gb200/environment.json",
+  "online_snapshot": "results/gb200/gpumode-online-snapshot.json",
   "artifacts": {
     "qr": {
       "path": "qr/submission.py",
@@ -16,7 +17,7 @@
     },
     "cholesky": {
       "path": "cholesky/submission.py",
-      "sha256": "59e27720c4a9b1a513865641a7c458e783f76aa9685df9e84250980ca9bf4560"
+      "sha256": "8af90018954e05509b8025d4b1b2e14c1df2620abd576377962adf979cebe45b"
     }
   },
   "runs": {
@@ -47,20 +48,21 @@
     "cholesky_public_local": {
       "result": "results/gb200/cholesky-public-local.json",
       "expected_rows": 15,
-      "mean_geomean_ms": 0.2572833560583397,
-      "best_geomean_ms": 0.23357059910670352,
-      "max_repeats": 20,
-      "correctness_recheck": true,
+      "mean_geomean_ms": 0.20705399115872256,
+      "best_geomean_ms": 0.19567297538512202,
+      "max_repeats": 200,
+      "initial_correctness_check": true,
+      "correctness_recheck": false,
       "evaluator": "local-compatible",
-      "device_index": 2,
+      "device_index": 0,
       "reference_contract_commit": "51e22db671d36c1c76091c43c36a44546ba324a1",
-      "command": "python run_official.py --bench --repeats 20 --json-out <output>/cholesky-public-local.json"
+      "command": "python run_official.py --bench --repeats 200 --no-recheck --json-out <output>/cholesky-public-local.json"
     },
     "cholesky_correctness_local": {
       "result": "results/gb200/cholesky-correctness-local.json",
       "expected_rows": 17,
       "evaluator": "local-compatible",
-      "device_index": 3,
+      "device_index": 0,
       "reference_contract_commit": "51e22db671d36c1c76091c43c36a44546ba324a1",
       "command": "python run_official.py --correctness --json-out <output>/cholesky-correctness-local.json"
     }

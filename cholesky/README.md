@@ -1,22 +1,36 @@
 # Batched dense Cholesky on Blackwell
 
-This directory contains the frozen single-file Cholesky implementation that
-completed the GPU MODE online run and reached leaderboard rank #1
-(user-confirmed).
+This directory contains a locally promoted successor associated with the
+`zhongmingee` **#1 B200** record on the
+[GPU MODE Cholesky leaderboard](https://www.gpumode.com/leaderboard/776?tab=rankings).
+The verified online record is submission 923166 at 0.201531 ms. Its exact 15
+case definitions are retained in
+[`../results/gb200/gpumode-online-snapshot.json`](../results/gb200/gpumode-online-snapshot.json).
 
 ## Production artifact
 
 Submit [`submission.py`](submission.py).
 
-- SHA-256: `59e27720c4a9b1a513865641a7c458e783f76aa9685df9e84250980ca9bf4560`
-- size: 999,456 bytes
-- `submission.py` and `submission_e2e.py` are byte-identical
+- SHA-256: `8af90018954e05509b8025d4b1b2e14c1df2620abd576377962adf979cebe45b`
+- size: 1,091,590 bytes
+- `submission.py` is the retained submission entrypoint
 - target: NVIDIA Blackwell / Triton 3.7.0
 - no precompiled binary and no auxiliary CUDA stream
 
-The final accepted per-shape online timings were not retained, so this
-repository does not manufacture an online geometric mean.  Historical local
-numbers are documented as historical, not substituted for that missing result.
+The public leaderboard API reports 11,103 source lines but does not expose the
+online source or its hash. The retained handoff calls SHA `59e277…` an accepted
+checkpoint, and the retained `edf015…` revision also has 11,103 lines, but
+line count is not proof of byte identity. The rank claim is therefore attached
+only to online submission 923166.
+
+The current artifact starts from the `edf015…` revision, retains its
+small/mid-size routes, and restores the archived explicit uniform-descriptor
+TMA/TMEM pipelines for `n=16384` and `n=32768`. Its `n=16384` route additionally
+uses an embedded Cake-Weave CUDA tail for the first three panels. A
+same-allocation 30-round graph A/B with a 1 GiB L2 flush improved the restored
+large-shape routes by 6.79% and 5.38%, respectively. The fresh 15-row,
+200-repeat-cap local-compatible run of the current artifact reached a 0.2071 ms
+mean geomean. This successor has not been rerun online.
 
 ## Reproduce locally
 
@@ -25,8 +39,8 @@ From the repository root:
 ```sh
 make setup
 make cholesky-smoke
-cholesky/.venv/bin/python cholesky/run_official.py --correctness
-cholesky/.venv/bin/python cholesky/run_official.py --bench --repeats 20
+uv --cache-dir .uv-cache run --project cholesky python cholesky/run_official.py --correctness
+uv --cache-dir .uv-cache run --project cholesky python cholesky/run_official.py --bench --repeats 200 --no-recheck
 ```
 
 [`task.py`](task.py) mirrors the input generator and checker from
@@ -51,6 +65,6 @@ the `research-history` branch.
 ## Research history
 
 The experiment archive, rejected candidates and raw gates are preserved on Git
-branch `research-history` at the original curation snapshot. They are not
-production entrypoints and must not replace `submission.py` without a complete
-new gate.
+branch `research-history` at the original curation snapshot. The promoted
+artifact passed a fresh 17/17 correctness gate, targeted large-shape A/B, and
+a 15/15 local benchmark gate before replacing `submission.py`.

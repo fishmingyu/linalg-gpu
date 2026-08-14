@@ -10,7 +10,7 @@
     >
     <title>Linalg GPU · Mathematical tutorial</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20260814-6">
+    <link rel="stylesheet" href="style.css?v=20260814-8">
     <script>
       window.MathJax = {
         loader: { load: ["[tex]/html"] },
@@ -35,7 +35,7 @@
   <body>
     <header class="site-header">
       <div class="site-header-inner">
-        <a class="wordmark" href="../" aria-label="Linalg GPU repository">
+        <a class="wordmark" href="https://github.com/fishmingyu/linalg-gpu" aria-label="Linalg GPU repository">
           <span class="wordmark-mark">L</span>
           <span>LINALG<span>/</span>GPU</span>
         </a>
@@ -52,6 +52,19 @@
       <section class="tutorial-hero">
         <div class="tutorial-hero-top">
           <p class="eyebrow">MATHEMATICAL GPU SYSTEMS · FROM INVARIANT TO KERNEL</p>
+          <a
+            id="leaderboard-link"
+            class="leaderboard-card"
+            href="https://www.gpumode.com/leaderboard/776?tab=rankings"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <strong id="leaderboard-rank">#1</strong>
+            <span>
+              <b>GPU MODE · B200 · <span id="leaderboard-account">zhongmingee</span></b>
+              <small><span id="leaderboard-challenge">Cholesky</span> · <span id="leaderboard-score">0.201531 ms</span> online ↗</small>
+            </span>
+          </a>
           <label class="algorithm-picker" for="algorithm">
             <span>Current derivation</span>
             <select id="algorithm">
@@ -93,17 +106,17 @@
           <details id="implementation-card" class="implementation-reference route-appendix">
             <summary>
               <span>PROVENANCE APPENDIX</span>
-              <strong>Open the production route metadata</strong>
-              <small>Artifact hash, environment, and broad route context; the source-backed kernel microscope above is the technical explanation.</small>
+              <strong>Open the retained route metadata</strong>
+              <small>Repository artifact hash, environment, and route context; online competition identity remains a separate record.</small>
             </summary>
             <header>
               <div>
-                <p class="section-label">IMPLEMENTATION REFERENCE</p>
+                <p class="section-label">RETAINED ARTIFACT REFERENCE</p>
                 <h2>From invariant to implementation</h2>
               </div>
               <dl>
                 <div><dt>ARTIFACT</dt><dd id="route-algorithm">CHOLESKY</dd></div>
-                <div><dt>SIZE</dt><dd id="artifact-size">999,456 B</dd></div>
+                <div><dt>SIZE</dt><dd id="artifact-size">1,091,590 B</dd></div>
               </dl>
             </header>
             <dl class="machine-card implementation-machine" aria-label="Measured implementation environment">
@@ -111,7 +124,7 @@
               <div><dt>ISA</dt><dd>SM100 · CC 10.0</dd></div>
               <div><dt>CUDA</dt><dd>13.0</dd></div>
               <div><dt>TRITON</dt><dd>3.7.x</dd></div>
-              <div><dt>COMMIT</dt><dd>e76f9f5</dd></div>
+              <div><dt>COMMIT</dt><dd>66755e3</dd></div>
             </dl>
             <div id="implementation" class="implementation"></div>
           </details>
@@ -209,7 +222,8 @@
               <h2>Measurement after derivation</h2>
               <p>
                 The selected algorithm’s raw GB200 rows are shown at readable size.
-                Correctness and evidence boundaries remain part of the result.
+                Correctness and evidence boundaries remain part of the result; the
+                linked GPU MODE placement is kept separate from this local capture.
               </p>
             </header>
             <div id="benchmarks" class="benchmarks">
@@ -221,7 +235,7 @@
     </main>
 
     <footer>
-      <a class="wordmark footer-mark" href="../">
+      <a class="wordmark footer-mark" href="https://github.com/fishmingyu/linalg-gpu">
         <span class="wordmark-mark">L</span>
         <span>LINALG<span>/</span>GPU</span>
       </a>
@@ -229,8 +243,8 @@
       <a href="../results/gb200/environment.json">Environment JSON ↗</a>
     </footer>
 
-    <script defer src="matrix-states.js?v=20260814-6"></script>
-    <script defer src="kernel-microscopes.js?v=20260814-6"></script>
-    <script defer src="app.js?v=20260814-6"></script>
+    <script defer src="matrix-states.js?v=20260814-8"></script>
+    <script defer src="kernel-microscopes.js?v=20260814-8"></script>
+    <script defer src="app.js?v=20260814-8"></script>
   </body>
 </html>

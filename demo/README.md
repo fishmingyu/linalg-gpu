@@ -63,8 +63,11 @@ widths encode order only. The production artifact is a hybrid dispatcher, so
 guarded shape- and structure-specific paths may bypass that conceptual route.
 
 The page intentionally has no trace-import UI. Generated schedules are
-dependency models, and retained benchmark JSON is presented separately as
-measured evidence.
+dependency models. The checked-in GPU MODE snapshot presents the original
+online placement, score, submission ID, and official case count separately
+from repository benchmark JSON. For Cholesky, the local successor's rows keep
+the official case indices and tuples but never replace the online 0.201531 ms
+result with the local 0.2071 ms replay.
 
 Serve from the repository root so the page can load checked-in results:
 
@@ -73,3 +76,16 @@ make serve
 ```
 
 Open <http://localhost:8000/demo/>.
+
+## GitHub Pages
+
+Publish the repository root, not `demo/` by itself. The tutorial deliberately
+loads sibling checked-in evidence from `results/gb200/` and source excerpts
+from `qr/`, `eigh/`, and `cholesky/`. The root [`index.html`](../index.html)
+redirects to the tutorial, and [`.nojekyll`](../.nojekyll) keeps the deployment
+as an exact static-file copy.
+
+All runtime assets and data requests are document-relative, so a project site
+such as `https://fishmingyu.github.io/linalg-gpu/` works under the repository
+subpath; no domain-root `/assets` or `/results` assumption is required. In the
+repository settings, choose **Pages → Deploy from a branch → `main` / (root)**.

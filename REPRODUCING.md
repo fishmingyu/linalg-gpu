@@ -26,9 +26,9 @@ Each project has its own `.venv` because the retained artifacts require differen
 make benchmark
 ```
 
-The target runs and then validates all 12 QR rows, all 13 Eigh rows and all 15 Cholesky rows with correctness rechecks and a 20-repeat cap. It also writes Eigh's 39-case and Cholesky's 17-case correctness suites. Eigh uses the leaderboard-style 0.5-second per-case prewarm. New results go to `.build/reproduction/`; they do not silently overwrite the checked-in evidence.
+The target runs and then validates all 12 QR rows, all 13 Eigh rows and all 15 Cholesky rows. QR and Eigh use correctness rechecks and a 20-repeat cap; Cholesky performs its obligatory initial check and uses a 200-repeat cap without checker work inside the timed loop. It also writes Eigh's 39-case and Cholesky's 17-case correctness suites. Eigh uses the leaderboard-style 0.5-second per-case prewarm. New results go to `.build/reproduction/`; they do not silently overwrite the checked-in evidence.
 
-The imported Cholesky snapshot omitted `eval.py`. This recap provides a self-contained compatible evaluator. Its input/check contract mirrors `gpu-mode/reference-kernels` commit `51e22db671d36c1c76091c43c36a44546ba324a1`; its timing loop uses the retained CUDA-event, L2-flush, input-pool and recheck semantics. Results are still labeled local evaluator-compatible because byte-for-byte parity with the omitted evaluator cannot be proven.
+The imported Cholesky snapshot omitted `eval.py`. This recap provides a self-contained compatible evaluator. Its input/check contract mirrors `gpu-mode/reference-kernels` commit `51e22db671d36c1c76091c43c36a44546ba324a1`; its timing loop uses the retained CUDA-event, L2-flush and input-pool semantics, with an initial correctness check before timing. Results are still labeled local evaluator-compatible because byte-for-byte parity with the omitted evaluator cannot be proven.
 
 ## Captured GB200 evidence
 

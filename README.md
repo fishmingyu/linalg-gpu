@@ -3,8 +3,6 @@
 Reproducible GPU linear-algebra implementations and teaching-oriented recaps
 for QR, real-symmetric eigendecomposition, and Cholesky factorization.
 
-Maintainer: fishmingyu · 1661342068@qq.com
-
 This repository answers three separate questions:
 
 1. **What is the mathematical contract?** The factorization, residuals, and
@@ -17,6 +15,21 @@ This repository answers three separate questions:
 These evidence layers are deliberately kept separate. The Demo tile diagrams
 and DAGs are models of classical algorithms. Retained production benchmarks
 are labeled as measurements and bound to exact artifacts and environments.
+
+## GPU MODE placements
+
+The live GPU MODE B200 leaderboards place submissions from `zhongmingee` at:
+
+| Challenge | Placement | Online score | Online record |
+|---|---:|---:|---|
+| Cholesky | **#1** | 0.201531 ms | [problem 776](https://www.gpumode.com/leaderboard/776?tab=rankings) · submission 923166 |
+| Symmetric Eigh | **#4** | 6.916473 ms | [problem 775](https://www.gpumode.com/leaderboard/775?tab=rankings) · submission 877085 |
+| QR v2 | **#4** | 1.438939 ms | [problem 774](https://www.gpumode.com/leaderboard/774?tab=rankings) · submission 845164 |
+
+Placements were verified on 2026-08-14. They identify the online submissions;
+the exact current repository artifacts and local reproduction runs are tracked
+separately below. The checked-in [GPU MODE snapshot](results/gb200/gpumode-online-snapshot.json)
+also preserves Cholesky's official case order 0–14.
 
 ## Quick start
 
@@ -46,7 +59,7 @@ start behavior, and evidence boundaries.
 |---|---|---|---|
 | [QR](docs/algorithms/qr.md) | `A = QR`, `Q^TQ = I` | [`qr/submission.py`](qr/submission.py) | 12/12 rows; 0.9519 ms mean geomean |
 | [Eigh](docs/algorithms/eigh.md) | `A = QΛQ^T`, `Q^TQ = I` | [`eigh/submission.py`](eigh/submission.py) | 39/39 correctness; 13/13 rows; 5.9834 ms mean geomean |
-| [Cholesky](docs/algorithms/cholesky.md) | `A = LL^T`, `diag(L) > 0` | [`cholesky/submission.py`](cholesky/submission.py) | 17/17 correctness; 15/15 rows; 0.2573 ms local evaluator-compatible mean geomean |
+| [Cholesky](docs/algorithms/cholesky.md) | `A = LL^T`, `diag(L) > 0` | [`cholesky/submission.py`](cholesky/submission.py) | 17/17 correctness; 15/15 rows; 0.2071 ms local evaluator-compatible mean geomean |
 
 The raw rows and machine metadata are under [`results/gb200/`](results/gb200/).
 Performance methodology is documented in

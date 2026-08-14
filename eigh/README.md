@@ -14,6 +14,9 @@ Eigenvalues are ascending and the columns of `Q` are the corresponding orthonorm
 - SHA-256: `67a86e5f1b49693c1aa4acf936e171c75d42c5e9d26769952baf19233169b603`;
 - size: 993,388 bytes;
 - no auxiliary CUDA stream or graph-DAG implementation;
+- GPU MODE B200 placement: **#4** for `zhongmingee` on
+  [problem 775](https://www.gpumode.com/leaderboard/775?tab=rankings), verified
+  on 2026-08-14;
 - current-machine official correctness: 39/39;
 - current-machine Full13: 13/13, 5.9834 ms mean geomean with leaderboard prewarm and a 20-repeat cap.
 
