@@ -8,11 +8,11 @@ representation `(H, tau)` used by `torch.geqrf`.
 
 ## Provenance
 
-The wide-panel Householder leaf kernels use and adapt the CUDA design from
-**gau.nernst's QR2 submission** on the
-[GPU MODE leaderboard](https://www.gpumode.com/leaderboard/774?tab=rankings).
-That provenance is recorded once here and at the top of `submission.py`;
-internal symbols use project-local names.
+QR's primary external reference is **gau.nernst's QR2 submission `844219`** on
+the [GPU MODE leaderboard](https://www.gpumode.com/leaderboard/774?tab=rankings).
+The wide-panel Householder leaf kernels partially adapt its CUDA design. That
+provenance is recorded here and at the top of `submission.py`; internal symbols
+use project-local names.
 
 This repository adds and evaluates:
 
@@ -28,9 +28,10 @@ This repository adds and evaluates:
 This is a derivative implementation. It does not claim the original
 wide-panel kernel design as independent work.
 
-The leaderboard page does not establish a redistribution license for the
-adapted kernel source. That license must be confirmed before treating this
-curated repository as generally redistributable; see the repository-level
+The public source record is distributed through GPU MODE's KernelBot dataset
+under the June 9 Researcher Reciprocity License. The modified upstream portion
+retains those terms; repository additions are MIT-licensed. See
+[`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) and
 [`PROVENANCE.md`](../PROVENANCE.md).
 
 ## What “megakernel” means here

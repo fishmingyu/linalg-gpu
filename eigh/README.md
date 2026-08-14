@@ -38,7 +38,15 @@ E3631 uses the serial r1 composed eigensolver as the robust general floor and re
 | mixed1024 / nearrank1024 | r1 serial composed route |
 | dense2048 | e3629 guarded large solver |
 
-See [`reports/E3631_R1_E3629_HYBRID_20260717.md`](reports/E3631_R1_E3629_HYBRID_20260717.md) and the repository-level [`PROVENANCE.md`](../PROVENANCE.md). Upstream author/URL/license metadata for the local r1/r2 inputs is not yet resolved and remains a publication blocker.
+Eigh's primary external reference is teelaitila's GPU MODE problem-775
+submission `877642`. The r1-style general floor partially references that
+public solution; the retained E3629 specialists, default-stream hybridization,
+dispatch, and repairs are repository additions. The public source record is
+distributed through GPU MODE's KernelBot dataset under the June 9 Researcher
+Reciprocity License. See
+[`reports/E3631_R1_E3629_HYBRID_20260717.md`](reports/E3631_R1_E3629_HYBRID_20260717.md),
+[`PROVENANCE.md`](../PROVENANCE.md), and
+[`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
 ## Environment and gates
 

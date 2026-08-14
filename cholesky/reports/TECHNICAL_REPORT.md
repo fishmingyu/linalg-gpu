@@ -17,6 +17,15 @@ cases. The API reports 11,103 lines but exposes neither the source nor a source
 hash, so that record is not bound to a repository SHA. The current successor
 has a fresh local gate but no new online public/secret result.
 
+This successor was developed after the competition. Its route design was
+revisited using implementation ideas studied from other contestants'
+solutions, then combined with the maintainer's archived large-shape schedules
+and a generated CUDA tail. Those contestant solutions were public design
+references; the retained Cholesky lineage does not claim a verbatim external
+submission as its production artifact. Code-derived third-party components in
+the repository are listed separately in
+[`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
+
 ## Contract and mathematical structure
 
 For each real symmetric positive-definite FP32 input matrix `A`, the artifact
@@ -83,7 +92,8 @@ and positive diagonal entries. On the current GB200 environment it passes:
 
 - 17/17 correctness cases;
 - 15/15 public-shape rows in the local evaluator-compatible harness;
-- 0.2070539912 ms mean geomean for the 200-repeat-cap local run.
+- 0.2070539912 ms mean geomean for the 200-repeat-cap local run;
+- 0.1956729754 ms best geomean across the same retained rows.
 
 Relative to the maintainer's `edf015…` revision, the promoted physical changes
 are confined to `n=16384` and `n=32768`. The artifact restores the archived
@@ -96,6 +106,12 @@ earlier same-process, same-allocation 30-round graph A/B for the restored
 large-shape schedules, with a 1 GiB L2 flush, measured 968.273 -> 902.499 us
 for `n=16384` and 2720.930 -> 2574.465 us for `n=32768`; both candidates
 passed their reconstruction checks.
+
+These route-local A/B results are the direct evidence that the post-competition
+implementation improved. The 0.195673 ms local best is also numerically below
+the 0.201531 ms historical online score, but it uses a different timing harness
+and a best-of-run statistic; the retained local mean is 0.207054 ms. None of
+these local numbers is claimed as a new GPU MODE score.
 
 The input/check contract mirrors `gpu-mode/reference-kernels` commit
 `51e22db671d36c1c76091c43c36a44546ba324a1`. The imported snapshot did not

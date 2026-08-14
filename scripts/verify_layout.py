@@ -24,6 +24,8 @@ EXPECTED = {
     "Reproduction guide": ROOT / "REPRODUCING.md",
     "Provenance ledger": ROOT / "PROVENANCE.md",
     "Citation metadata": ROOT / "CITATION.cff",
+    "MIT license": ROOT / "LICENSE",
+    "Third-party notices": ROOT / "THIRD_PARTY_NOTICES.md",
     "QR evidence": ROOT / "results/gb200/qr-public.json",
     "Eigh evidence": ROOT / "results/gb200/eigh-public.json",
     "Eigh correctness": ROOT / "results/gb200/eigh-correctness.json",

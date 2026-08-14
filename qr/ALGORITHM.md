@@ -105,8 +105,10 @@ an unused 192-column parent.
 
 ## 3. Panel megakernels
 
-The wide-panel leaf design is adapted from
-[gau.nernst's QR2 submission](https://www.gpumode.com/leaderboard/774?tab=rankings).
+The wide-panel leaf design is partially adapted from gau.nernst's GPU MODE QR
+v2 submission `844219`; it is QR's primary external reference. See the
+[problem-774 leaderboard](https://www.gpumode.com/leaderboard/774?tab=rankings)
+and the repository's [third-party notices](../THIRD_PARTY_NOTICES.md).
 
 A **panel megakernel** is one CUDA launch that fuses several logical QR steps:
 

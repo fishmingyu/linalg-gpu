@@ -6,4 +6,5 @@ authors:
   - family-names: "fishmingyu"
     email: "1661342068@qq.com"
 repository-code: "https://github.com/fishmingyu/linalg-gpu"
+license: MIT
 date-released: 2026-08-05

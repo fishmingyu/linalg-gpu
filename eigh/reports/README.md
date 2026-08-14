@@ -8,8 +8,9 @@
 2. [`ALGORITHM_NOTES.md`](ALGORITHM_NOTES.md) connects the mathematical
    contract, the conventional three-phase Eigh model, and this artifact's
    shape-specialized routes.
-3. [`../../PROVENANCE.md`](../../PROVENANCE.md) records unresolved source
-   attribution and licensing boundaries.
+3. [`../../PROVENANCE.md`](../../PROVENANCE.md) and
+   [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md) record source
+   attribution, modification boundaries, and licensing terms.
 
 ## Historical but reusable notes
 

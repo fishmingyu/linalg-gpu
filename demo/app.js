@@ -43,6 +43,23 @@ const ROUTES = {
       verified: "2026-08-14",
       url: "https://www.gpumode.com/leaderboard/776?tab=rankings",
     },
+    postCompetition: {
+      localBestMs: 0.19567297538512202,
+      routes: [
+        {
+          size: "n=16384",
+          beforeUs: 968.273,
+          afterUs: 902.499,
+          speedupPct: 6.79,
+        },
+        {
+          size: "n=32768",
+          beforeUs: 2720.93,
+          afterUs: 2574.465,
+          speedupPct: 5.38,
+        },
+      ],
+    },
     problemTitle: "SPD triangular factorization",
     problemIntro:
       "Factor a real symmetric positive-definite matrix into its unique lower-triangular square root.",
@@ -84,13 +101,14 @@ const ROUTES = {
     ],
     hash: "8af90018954e05509b8025d4b1b2e14c1df2620abd576377962adf979cebe45b",
     summary:
-      "The current local successor is a fused Triton/CUDA portfolio for fixed benchmark shapes: persistent kernels for small matrices, and mixed-precision causal panels with guarded routes for large matrices.",
+      "The post-competition local successor is a fused Triton/CUDA portfolio. Its large routes were reworked using ideas studied from other contestants' solutions, alongside retained schedules and generated CUDA.",
     caveat:
       "POTRF/TRSM/SYRK/GEMM is a teaching projection. Production fuses several boundaries, so a colored tile is not necessarily one physical launch.",
     links: [
       ["artifact", "../cholesky/submission.py"],
       ["technical report", "../cholesky/reports/TECHNICAL_REPORT.md"],
       ["math", "../docs/algorithms/cholesky.md"],
+      ["attribution", "../THIRD_PARTY_NOTICES.md"],
     ],
   },
   qr: {
@@ -153,13 +171,14 @@ const ROUTES = {
     ],
     hash: "9bc07be7ed8fb53992f6e5cda1dc72301f942973e227dcba0bbc0edfdeb0136a",
     summary:
-      "A combination of shape-specialized Householder leaves, recursive panels, compact-WY/Tensor-Core trailing updates, and a guarded CholeskyQR route.",
+      "QR's primary external reference is gau.nernst's submission 844219. This implementation partially adapts its wide-panel Householder design, then adds shape-specialized leaves, recursive panels, compact-WY updates, and a guarded CholeskyQR route.",
     caveat:
       "Four PLASMA-style tile tasks explain the dependency shape. Full-matrix megakernels, graph replay, and fused production updates change physical launch boundaries.",
     links: [
       ["artifact", "../qr/submission.py"],
       ["algorithm", "../qr/ALGORITHM.md"],
       ["math", "../docs/algorithms/qr.md"],
+      ["attribution", "../THIRD_PARTY_NOTICES.md"],
     ],
   },
   eigh: {
@@ -222,13 +241,14 @@ const ROUTES = {
     ],
     hash: "67a86e5f1b49693c1aa4acf936e171c75d42c5e9d26769952baf19233169b603",
     summary:
-      "A benchmark-shape-specialized eigensolver with a general symmetric path, guarded shortcuts, and route-specific repair or fallback.",
+      "Eigh's primary external reference is teelaitila's submission 877642. The r1-style general floor partially references it; the retained hybrid adds E3629 specialists, guarded shortcuts, and route-specific repair or fallback.",
     caveat:
       "Eigh is not tiled elimination. Time shares for reduction, the structured eigensolve, and back-transform require explicit phase instrumentation.",
     links: [
       ["artifact", "../eigh/submission.py"],
       ["route report", "../eigh/reports/E3631_R1_E3629_HYBRID_20260717.md"],
       ["math", "../docs/algorithms/eigh.md"],
+      ["attribution", "../THIRD_PARTY_NOTICES.md"],
     ],
   },
 };
@@ -4272,6 +4292,33 @@ async function renderBenchmarks() {
         const alignmentNote = algorithm === "cholesky"
           ? `Cases #00–#14 below preserve the official <code>(batch, n, cond, seed)</code> ordering. GPU MODE exposes ${online.line_count.toLocaleString()} source lines but no source hash, so submission ${online.submission_id} is not claimed to be byte-identical to local artifact <code>${ROUTES.cholesky.hash.slice(0, 12)}…</code>.`
           : `The placement and online score identify submission ${online.submission_id}; the checked-in repository measurement below remains a separate evidence record.`;
+        const postCompetition = ROUTES[algorithm].postCompetition;
+        const postCompetitionCard = postCompetition
+          ? `
+            <section class="post-competition-card" aria-label="Post-competition Cholesky optimization">
+              <header>
+                <span>POST-COMPETITION SUCCESSOR</span>
+                <strong>Reference-informed route optimization</strong>
+              </header>
+              <p>After the contest, large-shape routes were reworked using implementation ideas studied from other contestants' solutions, together with retained schedules and generated CUDA.</p>
+              <dl>
+                ${postCompetition.routes.map((route) => `
+                  <div>
+                    <dt>${route.size} CONTROLLED A/B</dt>
+                    <dd>−${route.speedupPct.toFixed(2)}%</dd>
+                    <small>${route.beforeUs.toFixed(3)} → ${route.afterUs.toFixed(3)} µs</small>
+                  </div>
+                `).join("")}
+                <div>
+                  <dt>LOCAL BEST GEOMEAN</dt>
+                  <dd>${postCompetition.localBestMs.toFixed(6)} ms</dd>
+                  <small>best across the retained 15 rows</small>
+                </div>
+              </dl>
+              <p class="post-competition-boundary">The A/B tests directly establish faster targeted routes. The local best is numerically below the original ${online.score_ms.toFixed(6)} ms online score, but the harness and statistic differ; it is not a new leaderboard result.</p>
+            </section>
+          `
+          : "";
         return `
           <section class="benchmark-suite" data-algorithm="${algorithm}">
             <header class="suite-head">
@@ -4291,6 +4338,7 @@ async function renderBenchmarks() {
               </dl>
               <p>${alignmentNote}</p>
             </section>
+            ${postCompetitionCard}
             <div class="retained-measurement-head">
               <div><span>${measurementLabel}</span><small>sha256 ${ROUTES[algorithm].hash.slice(0, 12)}…</small></div>
               ${boundary}

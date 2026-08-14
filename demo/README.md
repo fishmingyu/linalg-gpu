@@ -67,7 +67,10 @@ dependency models. The checked-in GPU MODE snapshot presents the original
 online placement, score, submission ID, and official case count separately
 from repository benchmark JSON. For Cholesky, the local successor's rows keep
 the official case indices and tuples but never replace the online 0.201531 ms
-result with the local 0.2071 ms replay.
+result with the local 0.2071 ms replay. A separate post-competition card says
+that the successor was informed by ideas studied from other contestants'
+solutions, shows the 6.79% / 5.38% controlled large-route A/B improvements,
+and reports the 0.195673 ms local best with its non-comparability caveat.
 
 Serve from the repository root so the page can load checked-in results:
 
@@ -87,5 +90,13 @@ as an exact static-file copy.
 
 All runtime assets and data requests are document-relative, so a project site
 such as `https://fishmingyu.github.io/linalg-gpu/` works under the repository
-subpath; no domain-root `/assets` or `/results` assumption is required. In the
-repository settings, choose **Pages → Deploy from a branch → `main` / (root)**.
+subpath; no domain-root `/assets` or `/results` assumption is required. The
+[`pages.yml`](../.github/workflows/pages.yml) workflow validates the retained
+evidence, packages only Git-tracked files, and deploys the static artifact. In
+the repository settings, choose **Pages → Build and deployment → Source:
+GitHub Actions**.
+
+The public page links its MIT license and third-party notices from the footer.
+QR visibly credits gau.nernst submission `844219`, while Eigh credits
+teelaitila submission `877642`; both are described as partial references rather
+than authorship claims over the complete repository implementations.

@@ -26,11 +26,19 @@ only to online submission 923166.
 The current artifact starts from the `edf015…` revision, retains its
 small/mid-size routes, and restores the archived explicit uniform-descriptor
 TMA/TMEM pipelines for `n=16384` and `n=32768`. Its `n=16384` route additionally
-uses an embedded Cake-Weave CUDA tail for the first three panels. A
-same-allocation 30-round graph A/B with a 1 GiB L2 flush improved the restored
-large-shape routes by 6.79% and 5.38%, respectively. The fresh 15-row,
-200-repeat-cap local-compatible run of the current artifact reached a 0.2071 ms
-mean geomean. This successor has not been rerun online.
+uses an embedded Cake-Weave CUDA tail for the first three panels. This is a
+post-competition, reference-informed successor: after the contest, we studied
+implementation ideas from other contestants' solutions and used them while
+reworking these routes alongside our own archived schedules and generated
+tail.
+
+A same-allocation 30-round graph A/B with a 1 GiB L2 flush improved the
+restored `n=16384` and `n=32768` routes by 6.79% and 5.38%, respectively. The
+fresh 15-row, 200-repeat-cap local-compatible run reached a 0.207054 ms mean
+geomean and a 0.195673 ms best geomean. The best value is numerically below the
+historical 0.201531 ms online score, but the local harness and statistic differ;
+it is not presented as a new leaderboard result. This successor has not been
+rerun online.
 
 ## Reproduce locally
 

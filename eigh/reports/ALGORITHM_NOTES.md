@@ -76,6 +76,9 @@ The retained GB200 run passes 39/39 correctness cases and all 13 public rows at
 a 5.9833692742 ms mean geomean.
 
 The original r1/r2 source inputs were not included in the imported snapshot,
-and their public URLs, authors, and licenses remain unresolved. The artifact,
-its hashes, tests, and the `research-history` snapshot are the current
-recovery boundary; this repository does not claim source-level regeneration.
+so this repository does not claim source-level regeneration. The primary
+external reference has since been identified as teelaitila's public GPU MODE
+submission `877642`; the retained artifact only partially references it and is
+a later hybrid. The artifact, hashes, tests, `research-history` snapshot, and
+the attribution in [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md)
+form the recovery boundary.

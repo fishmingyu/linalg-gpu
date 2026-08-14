@@ -14,6 +14,12 @@ Geometric means are recomputed from successful rows only, and a suite is called 
 
 The imported snapshot omitted `eval.py`. The input generator and checker in `task.py` mirror `gpu-mode/reference-kernels` commit `51e22db671d36c1c76091c43c36a44546ba324a1`; this recap supplies a compact timing loop with CUDA events, an L2 flush, an input pool and an obligatory initial correctness check. It closes the executable local workflow, but results remain labeled **local evaluator-compatible** rather than official because the omitted evaluator cannot be byte-for-byte compared. In particular, the current local successor's 0.207054 ms mean is kept separate from online submission 923166's 0.201531 ms score.
 
+The same retained rows have a 0.195673 ms best geomean, which is numerically
+below the historical online score. It is shown only as evidence that the
+post-competition implementation can reach lower latency: best-versus-mean and
+local-versus-online are different comparisons. Direct improvement claims use
+the same-allocation, same-process large-route A/B instead.
+
 ## Timing versus profiling
 
 CUDA event timing answers “how long did the submitted call take?” A profiler timeline answers “where did device time and launch gaps go?” They are complementary. Profiler traces are never substituted for scored timing, and synthetic task durations are never substituted for either.
