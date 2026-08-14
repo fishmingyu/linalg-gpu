@@ -1,26 +1,70 @@
-# Demo data contract
+# Browser demo
 
-The browser demo keeps three layers visibly separate:
+The browser demo is a long-form technical tutorial for Cholesky, Householder
+QR, and real-symmetric eigendecomposition. Each tutorial follows one causal
+spine:
 
-- **Learn** generates classical tiled Cholesky/QR task graphs and an Eigh phase map;
-- **Implementation** maps the selected concept to the frozen production artifact and its fused/shape-specific routes;
-- **Evidence** loads checked-in raw benchmark rows or an explicitly imported profiler trace.
+1. state the scientific conflict and the exact result contract;
+2. expose `MATHEMATICAL TRUTH → ALGEBRAIC ESCAPE → PARALLEL FORM` in the
+   opening viewport;
+3. build a five-picture geometric explanation before introducing machine
+   details;
+4. derive the scalar, block, or spectral identities line by line while the
+   same worked matrix changes underneath them;
+5. inspect only two source-backed kernel cases that embody a decisive
+   mathematical boundary; and
+6. separate the production route and retained measurements from the teaching
+   model.
 
-Generated schedules use **model units**, never microseconds. A measured trace
-must set `source: "profiler"` and include the artifact SHA-256, environment ID,
-case metadata and real microsecond timestamps. The importer rejects measured
-traces without that provenance.
+The derivation is deliberately mathematics-first. It does not attach a GPU
+launch card to every formula: identities with no physical launch stay as
+identities, while narrow control dependencies and wide output work remain
+visually distinct. Formula accents connect a symbol to the exact matrix region
+it names. There is no standalone semantic-color legend to decode. MathJax 4
+renders TeX as SVG for proper subscripts, fractions, radicals, aligned systems,
+and block matrices; semantic-HTML fallbacks remain visible if the CDN is
+unavailable.
 
-The production artifacts contain fused megakernels, specialized dispatch and,
-for some QR routes, graph replay. Therefore the four-color tile view explains
-the algorithm's dependency grammar; it does not pretend every tile task is a
-physical kernel launch. Imported profiler data switches the timeline to
-measured microseconds, while tile/DAG views appear only when instrumentation
-also supplies tile coordinates and dependencies.
+Every derivation line also owns a worked state generated from the same 6×6
+example. The card names the object *after that line*, shows zero-based row and
+column indices, and updates its values instead of reusing the input matrix.
+Tile schedules are labeled as symbolic states, while dispatcher features,
+guards, routes, and certificates are explicitly rendered as data objects—not
+fake matrices.
 
-Eigh uses a three-phase stacked view. Its default equal widths encode ordering
-only. Actual widths are shown only when an imported profiler trace supplies
-`phases[].duration_us`.
+The two later kernel case studies are route-scoped and link to exact checked-in
+launch sites. They show the literal kernel symbol, grid expression, CTA threads
+or warps, launch-visible shared memory, owned tile, and the meaning of each
+launch coordinate. Cholesky contrasts its pivot/panel spine with the trailing
+update; QR contrasts a source-backed panel owner with its wide reconstruction;
+Eigh contrasts dense-to-tridiagonal reduction with the independent-leaf and
+rank-one-merge pipeline. Fused primitives keep the same source-backed owner and
+are never presented as extra launches.
+
+The work-grid cells are coordinate samples, not SMs, occupancy estimates, or a
+fixed CTA count. One-dimensional samples use the source launch axis; matrix
+updates use symbolic `(row_tile, column_tile)` coordinates. CTA strips show
+representative warp IDs plus the source-backed total, rather than shrinking a
+full lane inventory into unreadable labels. The demo contains no heuristic
+B200 heatmap, fake floorplan, or inferred utilization level.
+
+Instrument Serif, Manrope, and JetBrains Mono are served from `demo/fonts/`
+under their upstream SIL Open Font License files. This keeps the editorial,
+interface, and machine-fact typography stable across platforms; MathJax owns
+mathematical typesetting separately.
+
+Cholesky and QR include generated classical task graphs. Their schedules use
+model units, never microseconds. The tile and DAG views explain dependency
+grammar; they do not claim that each task is one physical production launch.
+The production artifacts contain fused megakernels and specialized dispatch.
+
+Eigh uses the conceptual `A → T → S → Q` phase decomposition. Equal phase
+widths encode order only. The production artifact is a hybrid dispatcher, so
+guarded shape- and structure-specific paths may bypass that conceptual route.
+
+The page intentionally has no trace-import UI. Generated schedules are
+dependency models, and retained benchmark JSON is presented separately as
+measured evidence.
 
 Serve from the repository root so the page can load checked-in results:
 
@@ -28,5 +72,4 @@ Serve from the repository root so the page can load checked-in results:
 make serve
 ```
 
-Open <http://localhost:8000/demo/>. The import format is defined by
-[`trace-schema.json`](trace-schema.json).
+Open <http://localhost:8000/demo/>.

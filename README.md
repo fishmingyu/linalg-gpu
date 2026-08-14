@@ -15,9 +15,8 @@ This repository answers three separate questions:
    identities, environments, and per-case results.
 
 These evidence layers are deliberately kept separate. The Demo tile diagrams
-and DAGs are models of classical algorithms. Production benchmarks and
-imported profiler traces are labeled as measurements and bound to exact
-artifacts.
+and DAGs are models of classical algorithms. Retained production benchmarks
+are labeled as measurements and bound to exact artifacts and environments.
 
 ## Quick start
 

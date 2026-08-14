@@ -3,118 +3,234 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Linalg GPU recap</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#232421">
+    <meta
+      name="description"
+      content="A step-by-step mathematical tutorial for GPU Cholesky, QR, and symmetric eigendecomposition."
+    >
+    <title>Linalg GPU · Mathematical tutorial</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="style.css?v=20260814-6">
+    <script>
+      window.MathJax = {
+        loader: { load: ["[tex]/html"] },
+        tex: {
+          packages: { "[+]": ["html"] },
+          macros: {
+            source: ["\\class{math-source-color}{#1}", 1],
+            solve: ["\\class{math-solve-color}{#1}", 1],
+            known: ["\\class{math-known-color}{#1}", 1],
+            error: ["\\class{math-error-color}{#1}", 1],
+            law: ["\\class{math-law-color}{#1}", 1],
+            smem: ["\\class{kernel-smem-math}{#1}", 1],
+            tmem: ["\\class{kernel-tmem-math}{#1}", 1]
+          }
+        },
+        svg: { fontCache: "global" },
+        startup: { typeset: false }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
   </head>
   <body>
-    <header>
-      <div>
-        <p class="eyebrow">LEARN · IMPLEMENTATION · EVIDENCE</p>
-        <h1>Dependency → route → measurement</h1>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="../" aria-label="Linalg GPU repository">
+          <span class="wordmark-mark">L</span>
+          <span>LINALG<span>/</span>GPU</span>
+        </a>
+        <p>Derivation · kernel mapping · retained evidence</p>
+        <nav aria-label="Primary navigation">
+          <a href="#tutorial">Tutorial</a>
+          <a href="#kernel-focus">Kernel microscope</a>
+          <a href="#evidence">Results</a>
+        </nav>
       </div>
-      <p class="lede">
-        Start with tiles and DAGs, then connect the model to the real dispatcher
-        and artifact-bound results. Models, implementations, and measurements
-        are always labeled separately.
-      </p>
     </header>
 
     <main>
-      <section class="controls" aria-label="trace controls">
-        <label>
-          Algorithm
-          <select id="algorithm">
-            <option value="cholesky">Cholesky</option>
-            <option value="qr">QR</option>
-            <option value="eigh">Eigh phases</option>
-          </select>
-        </label>
-        <label>
-          Tiles
-          <input id="tiles" type="range" min="3" max="6" value="5">
-          <output id="tile-value">5×5</output>
-        </label>
-        <label class="toggle">
-          <input id="lookahead" type="checkbox">
-          Lookahead
-        </label>
-        <label>
-          Time
-          <input id="scrubber" type="range" min="0" max="1" value="1" step="0.001">
-          <output id="time-value"></output>
-        </label>
-        <button id="play">Play</button>
-        <label class="import">
-          Import trace
-          <input id="trace-file" type="file" accept="application/json,.json">
-        </label>
-      </section>
-
-      <p id="trace-note" class="note"></p>
-
-      <section id="implementation-card" class="card implementation-card">
-        <div class="card-title">
-          <h2>Implementation route</h2>
-          <span>Frozen production artifact, not textbook pseudocode</span>
+      <section class="tutorial-hero">
+        <div class="tutorial-hero-top">
+          <p class="eyebrow">MATHEMATICAL GPU SYSTEMS · FROM INVARIANT TO KERNEL</p>
+          <label class="algorithm-picker" for="algorithm">
+            <span>Current derivation</span>
+            <select id="algorithm">
+              <option value="cholesky">Cholesky factorization</option>
+              <option value="qr">Householder QR</option>
+              <option value="eigh">Symmetric eigendecomposition</option>
+            </select>
+          </label>
         </div>
-        <div id="implementation"></div>
+
+        <div class="tutorial-hero-grid">
+          <div>
+            <p id="tutorial-progress" class="chapter-count">6 CHAPTERS · FROM FIRST PRINCIPLES TO THE FROZEN KERNEL</p>
+            <h1 id="tutorial-title">Cholesky factorization,<br>derived for the GPU</h1>
+            <p id="tutorial-subtitle" class="tutorial-subtitle"></p>
+          </div>
+          <aside class="contract-card problem-card">
+            <span>THE CORE QUESTION</span>
+            <h2 id="tutorial-question"></h2>
+            <p class="contract-label">THE RESULT MUST STILL SATISFY</p>
+            <div id="tutorial-equation" class="hero-equation">A = LL<sup>T</sup></div>
+            <ul id="tutorial-invariants"></ul>
+          </aside>
+        </div>
+        <ol id="problem-spine" class="problem-spine" aria-label="The mathematical route to GPU-shaped work"></ol>
       </section>
 
-      <section id="matrix-card" class="card">
-        <div class="card-title">
-          <h2>Tile replay</h2>
-          <span id="legend" class="legend"></span>
-        </div>
-        <svg id="matrix" viewBox="0 0 600 360" role="img" aria-label="tile matrix replay"></svg>
-      </section>
+      <div class="tutorial-layout">
+        <aside class="tutorial-sidebar">
+          <div class="sidebar-sticky">
+            <p>IN THIS TUTORIAL</p>
+            <nav id="tutorial-toc" aria-label="Tutorial chapters"></nav>
+          </div>
+        </aside>
 
-      <section id="dag-card" class="card">
-        <div class="card-title">
-          <h2>Dependency DAG</h2>
-          <span>Highlighted nodes are complete; edges come from <code>depends_on</code></span>
-        </div>
-        <svg id="dag" viewBox="0 0 900 420" role="img" aria-label="task dependency graph"></svg>
-      </section>
+        <article class="tutorial-article">
+          <div id="tutorial" class="tutorial-content"></div>
 
-      <section id="gantt-card" class="card">
-        <div class="card-title">
-          <h2 id="gantt-title">Model schedule</h2>
-          <span id="gantt-caption">Generated model schedule, not a production profiler timeline</span>
-        </div>
-        <svg id="gantt" viewBox="0 0 900 300" role="img" aria-label="stream timeline"></svg>
-      </section>
+          <details id="implementation-card" class="implementation-reference route-appendix">
+            <summary>
+              <span>PROVENANCE APPENDIX</span>
+              <strong>Open the production route metadata</strong>
+              <small>Artifact hash, environment, and broad route context; the source-backed kernel microscope above is the technical explanation.</small>
+            </summary>
+            <header>
+              <div>
+                <p class="section-label">IMPLEMENTATION REFERENCE</p>
+                <h2>From invariant to implementation</h2>
+              </div>
+              <dl>
+                <div><dt>ARTIFACT</dt><dd id="route-algorithm">CHOLESKY</dd></div>
+                <div><dt>SIZE</dt><dd id="artifact-size">999,456 B</dd></div>
+              </dl>
+            </header>
+            <dl class="machine-card implementation-machine" aria-label="Measured implementation environment">
+              <div><dt>GPU</dt><dd>NVIDIA GB200</dd></div>
+              <div><dt>ISA</dt><dd>SM100 · CC 10.0</dd></div>
+              <div><dt>CUDA</dt><dd>13.0</dd></div>
+              <div><dt>TRITON</dt><dd>3.7.x</dd></div>
+              <div><dt>COMMIT</dt><dd>e76f9f5</dd></div>
+            </dl>
+            <div id="implementation" class="implementation"></div>
+          </details>
 
-      <section id="eigh-card" class="card hidden">
-        <div class="card-title">
-          <h2>Eigh phase map</h2>
-          <span>Structural model; equal widths do not imply equal time</span>
-        </div>
-        <div id="phases"></div>
-      </section>
+          <details id="model-lab" class="model-lab conceptual-appendix">
+            <summary>
+              <span>CONCEPTUAL APPENDIX · NOT A GPU TRACE</span>
+              <strong>Open the classical blocked dependency sandbox</strong>
+              <small>Fixed teaching costs model causality only; they are not B200 timing, occupancy, or SM placement.</small>
+            </summary>
+            <header class="major-section-header">
+              <p class="section-label">CONCEPTUAL DEPENDENCY MODEL</p>
+              <h2>Replay the dependency chain</h2>
+              <p>
+                This model visualizes the classical blocked grammar derived above.
+                Production kernels fuse some boundaries; one node is not one launch.
+              </p>
+            </header>
 
-      <section class="card takeaway">
-        <h2 id="takeaway-title"></h2>
-        <p id="takeaway"></p>
-      </section>
+            <section id="dependency-controls" class="model-controls" aria-label="Dependency model controls">
+              <div class="controls">
+                <label class="control">
+                  <span>Tile grid <output id="tile-value">5×5</output></span>
+                  <input id="tiles" type="range" min="3" max="6" value="5">
+                </label>
+                <label class="control control-toggle">
+                  <span>Scheduling</span>
+                  <span class="switch-row">
+                    <input id="lookahead" type="checkbox">
+                    <i class="switch" aria-hidden="true"></i>
+                    Lookahead
+                  </span>
+                </label>
+                <label class="control control-time">
+                  <span>Model time <output id="time-value"></output></span>
+                  <input id="scrubber" type="range" min="0" max="1" value="1" step="0.001">
+                </label>
+                <button id="play" class="play-button" type="button"><span>▶</span> Replay</button>
+              </div>
+              <p id="model-note" class="model-note" role="status"></p>
+            </section>
 
-      <section class="card">
-        <div class="card-title">
-          <h2>Measured evidence</h2>
-          <span>GB200 · correctness rechecked · retained raw rows</span>
-        </div>
-        <div id="benchmarks" class="benchmarks">
-          <p class="phase-note">Loading checked-in benchmark rows…</p>
-        </div>
-      </section>
+            <div class="visual-pair">
+              <article id="matrix-card" class="viz-panel matrix-card">
+                <div class="viz-title">
+                  <div><span>VIEW A</span><h3>Tile state</h3></div>
+                  <span id="legend" class="legend"></span>
+                </div>
+                <div class="svg-wrap">
+                  <svg id="matrix" viewBox="0 0 600 360" role="img" aria-label="Tile matrix replay"></svg>
+                </div>
+              </article>
+
+              <article id="gantt-card" class="viz-panel gantt-card">
+                <div class="viz-title">
+                  <div><span>VIEW B</span><h3 id="gantt-title">Model schedule</h3></div>
+                  <p id="gantt-caption">Generated scheduler output</p>
+                </div>
+                <div class="svg-wrap wide-svg">
+                  <svg id="gantt" viewBox="0 0 900 300" role="img" aria-label="Stream timeline"></svg>
+                </div>
+              </article>
+            </div>
+
+            <article id="dag-card" class="viz-panel dag-card">
+              <div class="viz-title">
+                <div><span>VIEW C</span><h3>Task dependency DAG</h3></div>
+                <p>Solid nodes are complete · edges come from <code>depends_on</code></p>
+              </div>
+              <div class="svg-wrap wide-svg">
+                <svg id="dag" viewBox="0 0 900 420" role="img" aria-label="Task dependency graph"></svg>
+              </div>
+            </article>
+
+            <article id="eigh-card" class="viz-panel eigh-card hidden">
+              <div class="viz-title">
+                <div><span>CONCEPTUAL BASELINE</span><h3>Dense symmetric Eigh pipeline</h3></div>
+                <p>Production specialists may bypass this exact path</p>
+              </div>
+              <div id="phases"></div>
+            </article>
+
+            <section class="analysis-note">
+              <span>WHAT TO NOTICE</span>
+              <div>
+                <h3 id="takeaway-title"></h3>
+                <p id="takeaway"></p>
+              </div>
+            </section>
+          </details>
+
+          <section id="evidence" class="evidence-section">
+            <header class="major-section-header">
+              <p class="section-label">RETAINED MEASUREMENT</p>
+              <h2>Measurement after derivation</h2>
+              <p>
+                The selected algorithm’s raw GB200 rows are shown at readable size.
+                Correctness and evidence boundaries remain part of the result.
+              </p>
+            </header>
+            <div id="benchmarks" class="benchmarks">
+              <p class="phase-note">Loading checked-in benchmark rows…</p>
+            </div>
+          </section>
+        </article>
+      </div>
     </main>
 
     <footer>
-      <strong>MODEL</strong> denotes generated dependency data.
-      <strong>MEASURED</strong> denotes benchmarks or imported profiler traces
-      bound to an artifact and environment. Schema:
-      <code>demo/trace-schema.json</code>.
+      <a class="wordmark footer-mark" href="../">
+        <span class="wordmark-mark">L</span>
+        <span>LINALG<span>/</span>GPU</span>
+      </a>
+      <p>Derive the invariant first. Optimize only the work the invariant permits.</p>
+      <a href="../results/gb200/environment.json">Environment JSON ↗</a>
     </footer>
 
-    <script src="app.js"></script>
+    <script defer src="matrix-states.js?v=20260814-6"></script>
+    <script defer src="kernel-microscopes.js?v=20260814-6"></script>
+    <script defer src="app.js?v=20260814-6"></script>
   </body>
 </html>
