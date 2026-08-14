@@ -70,11 +70,10 @@ make benchmark
 See [REPRODUCING.md](REPRODUCING.md) for the exact environment, commands, cold
 start behavior, and evidence boundaries.
 
-The checked-in [GitHub Pages workflow](.github/workflows/pages.yml) validates
-the static layout and retained evidence before deploying the Git-tracked site
-to `https://fishmingyu.github.io/linalg-gpu/`. Enable **Settings → Pages →
-Source: GitHub Actions** once the repository is public (or the account plan
-supports Pages for private repositories).
+Prefer browsing? Explore the
+[interactive demo](https://fishmingyu.github.io/linalg-gpu/), which connects
+the mathematical derivations, implementation routes, and retained GB200
+evidence in one place.
 
 ## Implementations
 
