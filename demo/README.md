@@ -1,57 +1,43 @@
 # Browser demo
 
-The browser demo is a long-form technical tutorial for Cholesky, Householder
-QR, and real-symmetric eigendecomposition. Each tutorial follows one causal
-spine:
+Choose Cholesky, Householder QR or the symmetric eigensolver in the algorithm
+switcher. On the cover, raised tiles show where entries can be nonzero.
+The flat grid marks structural zeros. Blue picks out the diagonal of each
+triangular or diagonal factor. Tile height is schematic.
 
-1. state the scientific conflict and the exact result contract;
-2. expose `MATHEMATICAL TRUTH → ALGEBRAIC ESCAPE → PARALLEL FORM` in the
-   opening viewport;
-3. build a five-picture geometric explanation before introducing machine
-   details;
-4. derive the scalar, block, or spectral identities line by line while the
-   same worked matrix changes underneath them;
-5. inspect only two source-backed kernel cases that embody a decisive
-   mathematical boundary; and
-6. separate the production route and retained measurements from the teaching
-   model.
+Each tutorial opens with five diagrams. Use the arrows to step through the
+geometry, then choose a chapter in the contents. The chapter links include
+the current algorithm, so you can bookmark a specific derivation, for example
+[`?algorithm=qr#lesson-qr-3`](./?algorithm=qr#lesson-qr-3).
 
-The derivation is deliberately mathematics-first. It does not attach a GPU
-launch card to every formula: identities with no physical launch stay as
-identities, while narrow control dependencies and wide output work remain
-visually distinct. Formula accents connect a symbol to the exact matrix region
-it names. There is no standalone semantic-color legend to decode. MathJax 4
-renders TeX as SVG for proper subscripts, fractions, radicals, aligned systems,
-and block matrices; semantic-HTML fallbacks remain visible if the CDN is
-unavailable.
+- In **Worked example**, select a formula or use the step arrows. The adjacent
+  display shows the state after that line of the derivation. Small screens
+  show one step at a time. The worked matrices use zero-based indices.
+  Blue highlights the current entries. A dot marks an omitted entry.
+  Standalone vectors and blocks appear at their own size, while in-place
+  updates keep their row and column positions in the full matrix.
+  Symbolic schedules and dispatcher records are labeled separately.
+- In **Kernel explorer**, the five tabs follow one production kernel from
+  its output tile to its synchronization rules. Select **Show all diagrams**
+  to compare the matrix, thread ownership and data path. The links below
+  the diagrams point to the definition, launch and dispatch sites.
+- In **Benchmarks**, the GPU MODE snapshot and repository results have
+  separate labels. The raw data link opens the case-level measurements.
 
-Every derivation line also owns a worked state generated from the same 6×6
-example. The card names the object *after that line*, shows zero-based row and
-column indices, and updates its values instead of reusing the input matrix.
-Tile schedules are labeled as symbolic states, while dispatcher features,
-guards, routes, and certificates are explicitly rendered as data objects—not
-fake matrices.
+## Rendering
 
-The two later kernel case studies are route-scoped and link to exact checked-in
-launch sites. They show the literal kernel symbol, grid expression, CTA threads
-or warps, launch-visible shared memory, owned tile, and the meaning of each
-launch coordinate. Cholesky contrasts its pivot/panel spine with the trailing
-update; QR contrasts a source-backed panel owner with its wide reconstruction;
-Eigh contrasts dense-to-tridiagonal reduction with the independent-leaf and
-rank-one-merge pipeline. Fused primitives keep the same source-backed owner and
-are never presented as extra launches.
+The cover, diagrams and controls work without a build step. `factor-art.js`
+draws the cover SVG. `matrix-states.js` supplies worked examples and
+`kernel-microscopes.js` describes the source-backed kernel phases. The main
+page layout is in `style.css` and the diagrams, derivations, simulator and
+benchmark styles are in `lessons.css`.
 
-The work-grid cells are coordinate samples, not SMs, occupancy estimates, or a
-fixed CTA count. One-dimensional samples use the source launch axis; matrix
-updates use symbolic `(row_tile, column_tile)` coordinates. CTA strips show
-representative warp IDs plus the source-backed total, rather than shrinking a
-full lane inventory into unreadable labels. The demo contains no heuristic
-B200 heatmap, fake floorplan, or inferred utilization level.
+Manrope and JetBrains Mono load from `demo/fonts/` under the SIL Open Font
+License. MathJax 4 loads from the CDN when a mathematical section enters
+view. The page keeps HTML and SVG text fallbacks if the CDN is unavailable.
+The theme button stores the selected theme in this browser.
 
-Instrument Serif, Manrope, and JetBrains Mono are served from `demo/fonts/`
-under their upstream SIL Open Font License files. This keeps the editorial,
-interface, and machine-fact typography stable across platforms; MathJax owns
-mathematical typesetting separately.
+## Interpreting results
 
 Cholesky and QR include generated classical task graphs. Their schedules use
 model units, never microseconds. The tile and DAG views explain dependency
@@ -72,7 +58,9 @@ that the successor was informed by ideas studied from other contestants'
 solutions, shows the 6.79% / 5.38% controlled large-route A/B improvements,
 and reports the 0.195673 ms local best with its non-comparability caveat.
 
-Serve from the repository root so the page can load checked-in results:
+## Local preview
+
+Serve from the repository root to include the checked-in results.
 
 ```sh
 make serve
@@ -82,9 +70,8 @@ Open <http://localhost:8000/demo/>.
 
 ## GitHub Pages
 
-Publish the repository root, not `demo/` by itself. The tutorial deliberately
-loads sibling checked-in evidence from `results/gb200/` and source excerpts
-from `qr/`, `eigh/`, and `cholesky/`. The root [`index.html`](../index.html)
+Publish the repository root. The tutorial loads measurements from
+`results/gb200/` and links to the sources in `qr/`, `eigh/` and `cholesky/`. The root [`index.html`](../index.html)
 redirects to the tutorial, and [`.nojekyll`](../.nojekyll) keeps the deployment
 as an exact static-file copy.
 

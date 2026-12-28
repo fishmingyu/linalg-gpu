@@ -97,7 +97,7 @@ qr/          QR artifact, checker, benchmark, and algorithm notes
 eigh/        Eigh artifact, evaluator-compatible harness, and reports
 cholesky/    Cholesky artifact, reference contract, harness, and report
 docs/        Mathematical recaps, implementation map, and methodology
-demo/        Learn / Implementation / Evidence browser demonstration
+demo/        Interactive tutorials, kernel explorer, and benchmarks
 results/     Versioned raw results and environment metadata
 scripts/     Bootstrap, reproduction, and result validation
 ```

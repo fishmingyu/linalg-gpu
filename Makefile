@@ -12,7 +12,9 @@ check:
 	python3 -m json.tool demo/trace-schema.json >/dev/null
 	python3 -m json.tool results/gb200/manifest.json >/dev/null
 	python3 -m py_compile scripts/*.py demo/math/recap.py cholesky/eval.py cholesky/run_official.py cholesky/task.py
-	@if command -v node >/dev/null 2>&1; then node --check demo/app.js; else echo "SKIP: node unavailable; browser JavaScript syntax not checked"; fi
+	@if command -v node >/dev/null 2>&1; then \
+		for file in demo/*.js; do node --check "$$file" || exit 1; done; \
+	else echo "SKIP: node unavailable; browser JavaScript syntax not checked"; fi
 
 smoke:
 	python3 scripts/reproduce.py smoke

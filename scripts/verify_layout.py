@@ -20,6 +20,13 @@ EXPECTED = {
     "Cholesky production artifact": ROOT / "cholesky/submission.py",
     "Cholesky reference contract": ROOT / "cholesky/task.py",
     "Demo": ROOT / "demo/index.html",
+    "Demo cover": ROOT / "demo/factor-art.js",
+    "Demo mark": ROOT / "demo/mark.svg",
+    "Demo layout": ROOT / "demo/style.css",
+    "Demo lesson styles": ROOT / "demo/lessons.css",
+    "Demo tutorial": ROOT / "demo/app.js",
+    "Demo worked examples": ROOT / "demo/matrix-states.js",
+    "Demo kernel explorer": ROOT / "demo/kernel-microscopes.js",
     "Trace schema": ROOT / "demo/trace-schema.json",
     "Reproduction guide": ROOT / "REPRODUCING.md",
     "Provenance ledger": ROOT / "PROVENANCE.md",
@@ -37,8 +44,8 @@ FORBIDDEN_DIRECTORIES = ("linalg", "visualizer", "demos", "production")
 PAGES_SOURCES = (
     ROOT / "index.html",
     ROOT / "demo/index.html",
-    ROOT / "demo/app.js",
-    ROOT / "demo/style.css",
+    *sorted((ROOT / "demo").glob("*.js")),
+    *sorted((ROOT / "demo").glob("*.css")),
 )
 ROOT_RELATIVE_PATTERNS = (
     re.compile(r'\b(?:src|href)=["\']/'),
@@ -99,6 +106,7 @@ def main() -> None:
     root_relative = [
         (path, lineno)
         for path in PAGES_SOURCES
+        if path.is_file()
         for lineno, line in enumerate(path.read_text().splitlines(), 1)
         if any(pattern.search(line) for pattern in ROOT_RELATIVE_PATTERNS)
     ]
