@@ -7,9 +7,8 @@
 window.KERNEL_MICROSCOPES = {
   cholesky: {
     caseLabel: "OFFICIAL CASE #14 · b1 · n32768 · cond2 · seed48368",
-    thesis: "A 128×248 factor tile is advanced by a real Blackwell producer–consumer pipeline.",
-    intro:
-      "The case identity matches the original problem-776 suite. The source landmarks explain the current local successor—not a source hash for online submission 923166—and follow one output tile through its exact program coordinates, warp roles, double-buffered operands, Tensor Core accumulation, and stage-reuse event.",
+    thesis: "Inside a Blackwell factorization kernel",
+    intro: "Follow one 128 × 248 tile. One group of threads loads data while another computes the update. This example uses the post-competition build for case #14.",
     kernel: "_n32768_middle_pair248_kernel_gpu2",
     definitionUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/cholesky/submission.py#L6169-L6228",
     definitionLabel: "KERNEL · submission.py:6169–6228",
@@ -49,7 +48,7 @@ window.KERNEL_MICROSCOPES = {
     },
     phases: [
       {
-        short: "TILE",
+        short: "Tile",
         question: "Which entries change?",
         title: "Select one exact 128×248 lower-factor tile",
         summary:
@@ -65,7 +64,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "tile",
       },
       {
-        short: "OWNER",
+        short: "Threads",
         question: "Who owns the work?",
         title: "Split one CTA into four consumers and four producers",
         summary:
@@ -81,7 +80,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "owner",
       },
       {
-        short: "DATA",
+        short: "Data",
         question: "Where do operands wait?",
         title: "Ping-pong 48 KiB operand stages in shared memory",
         summary:
@@ -97,7 +96,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "history",
       },
       {
-        short: "ADVANCE",
+        short: "Compute",
         question: "Which instruction advances the state?",
         title: "MXF4 Tensor Core MMA accumulates a 128×256 product in TMEM",
         summary:
@@ -113,7 +112,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "accumulate",
       },
       {
-        short: "REUSE",
+        short: "Sync",
         question: "What event makes reuse legal?",
         title: "Commit frees the stage; the epilogue turns the product into L",
         summary:
@@ -133,9 +132,8 @@ window.KERNEL_MICROSCOPES = {
 
   qr: {
     caseLabel: "PUBLIC CASE · b40 · n352 · DENSE",
-    thesis: "A two-CTA cluster keeps the serial Householder panel on chip—without pretending the trailing update is fused.",
-    intro:
-      "This is the real n=352 first-panel kernel from the QR repository. The picture follows one 352×128 panel across its exact two-CTA ownership, 4-column warp slices, lane-to-row map, and the DSM handoff that lets rank 1 consume reflectors created by rank 0.",
+    thesis: "Inside a Householder panel",
+    intro: "Two thread blocks share a 352 × 128 panel on the GPU. See how the second block gets the reflections from the first before the trailing update runs separately.",
     kernel: "qr2_mega_n352_p0",
     definitionUrl: "https://github.com/fishmingyu/qrv2-gpu-mode/blob/main/submission.py#L2774-L2840",
     definitionLabel: "CURRENT LEAF HANDOFF · submission.py:2774–2840",
@@ -175,7 +173,7 @@ window.KERNEL_MICROSCOPES = {
     },
     phases: [
       {
-        short: "TILE",
+        short: "Tile",
         question: "Which entries change?",
         title: "Factor one 352×128 panel; leave the wide update outside",
         summary:
@@ -191,7 +189,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "panel",
       },
       {
-        short: "OWNER",
+        short: "Threads",
         question: "Who owns each element?",
         title: "Rank, warp, lane, and item give a complete address map",
         summary:
@@ -207,7 +205,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "owner",
       },
       {
-        short: "DATA",
+        short: "Data",
         question: "Where do operands wait?",
         title: "Columns live in registers; reflectors live in shared memory",
         summary:
@@ -223,7 +221,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "lane",
       },
       {
-        short: "ADVANCE",
+        short: "Compute",
         question: "Which instruction advances the state?",
         title: "Warp reductions build v and τ; TMA publishes rank 0's result to rank 1",
         summary:
@@ -239,7 +237,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "reflector",
       },
       {
-        short: "REUSE",
+        short: "Sync",
         question: "What event makes consumption legal?",
         title: "One leaf token resolves before rank 1 reads four reflectors",
         summary:
@@ -259,9 +257,8 @@ window.KERNEL_MICROSCOPES = {
 
   eigh: {
     caseLabel: "PUBLIC CASE · b40 · n176 · DENSE",
-    thesis: "A 24-warp CTA reduces one dense symmetric matrix to tridiagonal form using SIMT FMA—not Tensor Cores.",
-    intro:
-      "The public n=176 route does not enter the generic sytrd picture previously shown. It is a guarded 10-launch path: one reducer, one clustered solver, one compact-T builder, one guarded repair, and six reverse-panel WY launches. This microscope opens the reducer.",
+    thesis: "Inside the tridiagonal reduction",
+    intro: "One thread block uses 24 warps to reduce a 176 × 176 matrix. This is the first of ten launches in the specialized solver. The arithmetic uses fused multiply-add instructions.",
     kernel: "e1630_reduce176_fused_conditional_scale",
     definitionUrl: "https://github.com/fishmingyu/linalg-gpu/blob/main/eigh/submission.py#L13506-L13522",
     definitionLabel: "REDUCER SOURCE BUILDER · submission.py:13506–13522",
@@ -301,7 +298,7 @@ window.KERNEL_MICROSCOPES = {
     },
     phases: [
       {
-        short: "TILE",
+        short: "Tile",
         question: "Which entries change?",
         title: "Keep one 176×176 lower triangle resident for the full reduction",
         summary:
@@ -317,7 +314,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "resident",
       },
       {
-        short: "OWNER",
+        short: "Threads",
         question: "Who owns each subproblem?",
         title: "Warp 0 advances the reflector chain; the full CTA supplies bandwidth",
         summary:
@@ -333,7 +330,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "panel",
       },
       {
-        short: "DATA",
+        short: "Data",
         question: "Where do operands wait?",
         title: "A, V, W, x, and reduction scratch share one 133,216-byte arena",
         summary:
@@ -349,7 +346,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "data",
       },
       {
-        short: "ADVANCE",
+        short: "Compute",
         question: "Which instruction advances the state?",
         title: "Paired lower-triangle FMA applies a rank-2B symmetric update",
         summary:
@@ -365,7 +362,7 @@ window.KERNEL_MICROSCOPES = {
         matrixMode: "update",
       },
       {
-        short: "REUSE",
+        short: "Sync",
         question: "What event makes the next panel legal?",
         title: "A full-CTA barrier closes the 4-reflector panel before reuse",
         summary:

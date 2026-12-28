@@ -3,15 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#232421">
+    <meta name="theme-color" content="#ffffff">
     <meta
       name="description"
       content="A step-by-step mathematical tutorial for GPU Cholesky, QR, and symmetric eigendecomposition."
     >
     <title>Linalg GPU · Mathematical tutorial</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20260814-10">
+    <link rel="icon" href="mark.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/jetbrains-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=20261227-2">
     <script>
+      try {
+        if (localStorage.getItem("linalg-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
       window.MathJax = {
         loader: { load: ["[tex]/html"] },
         tex: {
@@ -26,122 +31,129 @@
             tmem: ["\\class{kernel-tmem-math}{#1}", 1]
           }
         },
+        output: {
+          linebreaks: { inline: false }
+        },
         svg: { fontCache: "global" },
         startup: { typeset: false }
       };
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
+    <script defer src="factor-art.js?v=20261227-3"></script>
   </head>
-  <body>
+  <body id="top">
+    <a href="#visual-story" class="skip-link">Skip to tutorial</a>
     <header class="site-header">
-      <div class="site-header-inner">
-        <a class="wordmark" href="https://github.com/fishmingyu/linalg-gpu" aria-label="Linalg GPU repository">
-          <span class="wordmark-mark">L</span>
-          <span>LINALG<span>/</span>GPU</span>
-        </a>
-        <p>Derivation · kernel mapping · retained evidence</p>
-        <nav aria-label="Primary navigation">
-          <a href="#tutorial">Tutorial</a>
-          <a href="#kernel-focus">Kernel microscope</a>
-          <a href="#evidence">Results</a>
+      <div class="wrap site-header-inner">
+        <a class="wordmark" href="#top"><img src="mark.svg" width="33" height="33" alt="">Linalg GPU</a>
+        <nav id="primary" aria-label="Main">
+          <a href="#visual-story" aria-current="location">Tutorial</a>
+          <a href="#kernel-focus">Kernel explorer</a>
+          <a href="#evidence">Benchmarks</a>
         </nav>
+        <div class="header-tools">
+          <a class="github" href="https://github.com/fishmingyu/linalg-gpu" target="_blank" rel="noreferrer" aria-label="GitHub repository">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.5.6.3 5.8.3 12.3c0 5.1 3.35 9.5 8 11 .58.13.8-.25.8-.55v-2.2c-3.25.7-3.94-1.37-3.94-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.05-.73.08-.72.08-.72 1.18.08 1.79 1.21 1.79 1.21 1.04 1.79 2.74 1.27 3.4.97.1-.76.41-1.28.75-1.58-2.59-.3-5.32-1.3-5.32-5.78 0-1.28.46-2.32 1.2-3.14-.12-.3-.51-1.49.12-3.1 0 0 .97-.31 3.21 1.2a11.2 11.2 0 0 1 5.84 0c2.23-1.51 3.21-1.2 3.21-1.2.63 1.61.24 2.8.12 3.1a4.5 4.5 0 0 1 1.2 3.14c0 4.49-2.74 5.47-5.34 5.76.42.36.79 1.08.79 2.18v3.23c0 .31.21.68.8.56 4.65-1.56 8-5.9 8-11C23.7 5.8 18.5.6 12 .6Z"/></svg>
+            <span>GitHub</span>
+            <svg class="icon external" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+          <button class="icon-button" id="theme" type="button" aria-label="Dark theme" aria-pressed="false">
+            <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+            <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          </button>
+          <button class="icon-button" id="menu" type="button" aria-controls="primary" aria-expanded="false" aria-label="Navigation">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+        </div>
       </div>
     </header>
 
     <main>
-      <section class="tutorial-hero">
-        <div class="tutorial-hero-top">
-          <p class="eyebrow">MATHEMATICAL GPU SYSTEMS · FROM INVARIANT TO KERNEL</p>
-          <a
-            id="leaderboard-link"
-            class="leaderboard-card"
-            href="https://www.gpumode.com/leaderboard/776?tab=rankings"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <strong id="leaderboard-rank">#1</strong>
-            <span>
-              <b>GPU MODE · B200 · <span id="leaderboard-account">zhongmingee</span></b>
-              <small><span id="leaderboard-challenge">Cholesky</span> · <span id="leaderboard-score">0.201531 ms</span> online ↗</small>
-            </span>
-          </a>
-          <label class="algorithm-picker" for="algorithm">
-            <span>Current derivation</span>
-            <select id="algorithm">
-              <option value="cholesky">Cholesky factorization</option>
-              <option value="qr">Householder QR</option>
-              <option value="eigh">Symmetric eigendecomposition</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="tutorial-hero-grid">
-          <div>
-            <p id="tutorial-progress" class="chapter-count">6 CHAPTERS · FROM FIRST PRINCIPLES TO THE FROZEN KERNEL</p>
-            <h1 id="tutorial-title">Cholesky factorization,<br>derived for the GPU</h1>
-            <p id="tutorial-subtitle" class="tutorial-subtitle"></p>
+      <section class="tutorial-hero" aria-labelledby="tutorial-title">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <div class="algorithm-picker" role="group" aria-label="Choose algorithm">
+              <button type="button" data-algorithm="cholesky" aria-pressed="true">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h4v4H0zM0 6h4v4H0zM6 6h4v4H6zM0 12h4v4H0zM6 12h4v4H6zM12 12h4v4h-4z"/></svg>
+                Cholesky
+              </button>
+              <button type="button" data-algorithm="qr" aria-pressed="false">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h4v4H0zM6 0h4v4H6zM12 0h4v4h-4zM6 6h4v4H6zM12 6h4v4h-4zM12 12h4v4h-4z"/></svg>
+                QR
+              </button>
+              <button type="button" data-algorithm="eigh" aria-pressed="false">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h4v4H0zM6 6h4v4H6zM12 12h4v4h-4z"/><path opacity=".32" d="M6 0h4v4H6zM0 6h4v4H0zM12 6h4v4h-4zM6 12h4v4H6z"/></svg>
+                Eigh
+              </button>
+            </div>
+            <h1 id="tutorial-title">Cholesky<br>factorization</h1>
+            <p id="tutorial-subtitle" class="tutorial-subtitle">Split a symmetric positive-definite matrix into two triangular factors. See how each pivot opens up parallel work on the GPU.</p>
+            <div class="hero-actions">
+              <a href="#visual-story" class="primary-action">
+                Start tutorial
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+              </a>
+              <a id="leaderboard-link" class="leaderboard-link" href="https://www.gpumode.com/leaderboard/776?tab=rankings" target="_blank" rel="noreferrer">
+                <svg class="icon trophy" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v1a6 6 0 0 0 5 6m11-7h4v1a6 6 0 0 1-5 6m-5 3v3m-5 3h10m-8 0c0-4 6-4 6 0"/>
+                </svg>
+                <span><b id="leaderboard-rank">#1</b> on GPU MODE</span>
+                <svg class="icon external" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </a>
+            </div>
           </div>
-          <aside class="contract-card problem-card">
-            <span>THE CORE QUESTION</span>
-            <h2 id="tutorial-question"></h2>
-            <p class="contract-label">THE RESULT MUST STILL SATISFY</p>
-            <div id="tutorial-equation" class="hero-equation">A = LL<sup>T</sup></div>
-            <ul id="tutorial-invariants"></ul>
-          </aside>
+          <figure class="factor-figure">
+            <svg id="factor-art" viewBox="0 0 640 480" role="img"></svg>
+            <figcaption id="tutorial-equation">A = LL<sup>T</sup></figcaption>
+          </figure>
         </div>
-        <ol id="problem-spine" class="problem-spine" aria-label="The mathematical route to GPU-shaped work"></ol>
       </section>
 
-      <div class="tutorial-layout">
+      <div class="wrap tutorial-layout">
         <aside class="tutorial-sidebar">
           <div class="sidebar-sticky">
-            <p>IN THIS TUTORIAL</p>
+            <p class="toc-label">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></svg>
+              On this page
+            </p>
+            <button id="contents-toggle" type="button" aria-expanded="false" aria-controls="tutorial-toc">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></svg>
+              <span>On this page</span>
+              <svg class="icon chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
             <nav id="tutorial-toc" aria-label="Tutorial chapters"></nav>
           </div>
         </aside>
-
         <article class="tutorial-article">
-          <div id="tutorial" class="tutorial-content"></div>
+          <div id="tutorial" class="tutorial-content">
+            <header id="visual-story" class="story-header"><h2>Visual intuition</h2></header>
+            <noscript>Enable JavaScript to explore the diagrams and worked examples.</noscript>
+          </div>
 
           <details id="implementation-card" class="implementation-reference route-appendix">
             <summary>
-              <span>PROVENANCE APPENDIX</span>
-              <strong>Open the retained route metadata</strong>
-              <small>Repository artifact hash, environment, and route context; online competition identity remains a separate record.</small>
+              Implementation and environment
             </summary>
-            <header>
-              <div>
-                <p class="section-label">RETAINED ARTIFACT REFERENCE</p>
-                <h2>From invariant to implementation</h2>
-              </div>
-              <dl>
-                <div><dt>ARTIFACT</dt><dd id="route-algorithm">CHOLESKY</dd></div>
-                <div><dt>SIZE</dt><dd id="artifact-size">1,091,590 B</dd></div>
-              </dl>
+            <header class="build-heading">
+              <h2>Repository build</h2>
+              <span>Commit <code>66755e3</code></span>
             </header>
-            <dl class="machine-card implementation-machine" aria-label="Measured implementation environment">
+            <dl class="build-specs" aria-label="Artifact and measured environment">
+              <div><dt>ARTIFACT</dt><dd id="route-algorithm">CHOLESKY</dd></div>
+              <div><dt>SIZE</dt><dd id="artifact-size">1,091,590 B</dd></div>
               <div><dt>GPU</dt><dd>NVIDIA GB200</dd></div>
               <div><dt>ISA</dt><dd>SM100 · CC 10.0</dd></div>
               <div><dt>CUDA</dt><dd>13.0</dd></div>
               <div><dt>TRITON</dt><dd>3.7.x</dd></div>
-              <div><dt>COMMIT</dt><dd>66755e3</dd></div>
             </dl>
             <div id="implementation" class="implementation"></div>
           </details>
 
           <details id="model-lab" class="model-lab conceptual-appendix">
             <summary>
-              <span>CONCEPTUAL APPENDIX · NOT A GPU TRACE</span>
-              <strong>Open the classical blocked dependency sandbox</strong>
-              <small>Fixed teaching costs model causality only; they are not B200 timing, occupancy, or SM placement.</small>
+              <span id="model-title">Dependency simulator</span>
             </summary>
             <header class="major-section-header">
-              <p class="section-label">CONCEPTUAL DEPENDENCY MODEL</p>
-              <h2>Replay the dependency chain</h2>
-              <p>
-                This model visualizes the classical blocked grammar derived above.
-                Production kernels fuse some boundaries; one node is not one launch.
-              </p>
+              <p id="model-intro"></p>
             </header>
 
             <section id="dependency-controls" class="model-controls" aria-label="Dependency model controls">
@@ -174,7 +186,7 @@
                   <span id="legend" class="legend"></span>
                 </div>
                 <div class="svg-wrap">
-                  <svg id="matrix" viewBox="0 0 600 360" role="img" aria-label="Tile matrix replay"></svg>
+                  <svg id="matrix" viewBox="0 0 350 335" role="img" aria-label="Tile matrix replay"></svg>
                 </div>
               </article>
 
@@ -218,13 +230,8 @@
 
           <section id="evidence" class="evidence-section">
             <header class="major-section-header">
-              <p class="section-label">RETAINED MEASUREMENT</p>
-              <h2>Measurement after derivation</h2>
-              <p>
-                The selected algorithm’s raw GB200 rows are shown at readable size.
-                Correctness and evidence boundaries remain part of the result; the
-                linked GPU MODE placement is kept separate from this local capture.
-              </p>
+              <h2>Benchmarks</h2>
+              <p>GPU MODE reports the competition score on B200. The GB200 charts use the repository build and a separate testing environment.</p>
             </header>
             <div id="benchmarks" class="benchmarks">
               <p class="phase-note">Loading checked-in benchmark rows…</p>
@@ -234,21 +241,15 @@
       </div>
     </main>
 
-    <footer>
-      <a class="wordmark footer-mark" href="https://github.com/fishmingyu/linalg-gpu">
-        <span class="wordmark-mark">L</span>
-        <span>LINALG<span>/</span>GPU</span>
-      </a>
-      <p>Derive the invariant first. Optimize only the work the invariant permits.</p>
+    <footer class="wrap site-footer">
+      <a href="#top" class="wordmark"><img src="mark.svg" width="24" height="24" alt="">Linalg GPU</a>
       <nav class="footer-links" aria-label="Project metadata">
         <a href="../LICENSE">MIT License</a>
         <a href="../THIRD_PARTY_NOTICES.md">Attribution</a>
         <a href="../results/gb200/environment.json">Environment JSON ↗</a>
+        <a href="#top">Back to top ↑</a>
       </nav>
     </footer>
 
-    <script defer src="matrix-states.js?v=20260814-10"></script>
-    <script defer src="kernel-microscopes.js?v=20260814-10"></script>
-    <script defer src="app.js?v=20260814-10"></script>
   </body>
 </html>

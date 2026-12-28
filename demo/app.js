@@ -1,15 +1,14 @@
-const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const COLORS = {
-  POTRF: "#c1ca65",
-  TRSM: "#dea757",
-  SYRK: "#72a89a",
-  GEMM: "#7ea3bf",
-  GEQRT: "#a99dcc",
-  TSQRT: "#c98c62",
-  LARFB: "#78a99a",
-  SSRFB: "#8ba5c0",
+  POTRF: "#7798ff",
+  TRSM: "#a0adbf",
+  SYRK: "#b4c9ff",
+  GEMM: "#d4dce7",
+  GEQRT: "#7798ff",
+  TSQRT: "#a0adbf",
+  LARFB: "#b4c9ff",
+  SSRFB: "#d4dce7",
 };
 
 const KERNEL_COST = {
@@ -78,25 +77,25 @@ const ROUTES = {
         label: "01",
         title: "Shape dispatch",
         detail: "The fixed (batch, n) pair selects a specialized implementation family.",
-        color: "#7ea3bf",
+        color: "#b4c9ff",
       },
       {
         label: "02",
         title: "Small-matrix leaves",
         detail: "Persistent register/shared-memory paths remove launch and indexing overhead.",
-        color: "#a99dcc",
+        color: "#a0adbf",
       },
       {
         label: "03",
         title: "Causal panels",
         detail: "Large routes compress prior panels and use guarded mixed-precision updates.",
-        color: "#72a89a",
+        color: "#d4dce7",
       },
       {
         label: "04",
         title: "Contract gates",
         detail: "Reconstruction, triangular structure, finiteness, and positive diagonal remain authoritative.",
-        color: "#c1ca65",
+        color: "#7798ff",
       },
     ],
     hash: "8af90018954e05509b8025d4b1b2e14c1df2620abd576377962adf979cebe45b",
@@ -148,25 +147,25 @@ const ROUTES = {
         label: "01",
         title: "Shape dispatch",
         detail: "Small full-matrix leaves, blocked panels, or a guarded large-shape route.",
-        color: "#7ea3bf",
+        color: "#b4c9ff",
       },
       {
         label: "02",
         title: "Householder panel",
         detail: "Reflectors are generated on the serial panel dependency chain.",
-        color: "#a99dcc",
+        color: "#a0adbf",
       },
       {
         label: "03",
         title: "Compact-WY update",
         detail: "Grouped reflectors turn the wide trailing update into Tensor-Core-shaped work.",
-        color: "#dea757",
+        color: "#d4dce7",
       },
       {
         label: "04",
         title: "Compact output",
         detail: "Write H and τ; reconstruct Q only for correctness or downstream use.",
-        color: "#c1ca65",
+        color: "#7798ff",
       },
     ],
     hash: "9bc07be7ed8fb53992f6e5cda1dc72301f942973e227dcba0bbc0edfdeb0136a",
@@ -218,25 +217,25 @@ const ROUTES = {
         label: "01",
         title: "Shape-specific route probe",
         detail: "Retained n=512 and n=1024 shapes use different device summaries and batch-level heuristics.",
-        color: "#7ea3bf",
+        color: "#b4c9ff",
       },
       {
         label: "02",
         title: "General eigensolver path",
         detail: "Inputs outside a retained shortcut's guard use the general reduction–solve–back-transform route.",
-        color: "#a99dcc",
+        color: "#a0adbf",
       },
       {
         label: "03",
         title: "Guarded shortcuts",
         detail: "Shape- and profile-specific branches remove work only in their admitted input domain.",
-        color: "#72a89a",
+        color: "#d4dce7",
       },
       {
         label: "04",
         title: "Route-specific safety",
         detail: "Some specialist paths repair or replace risky matrices; the public checker remains authoritative.",
-        color: "#c1ca65",
+        color: "#7798ff",
       },
     ],
     hash: "67a86e5f1b49693c1aa4acf936e171c75d42c5e9d26769952baf19233169b603",
@@ -255,36 +254,24 @@ const ROUTES = {
 
 const TUTORIALS = {
   cholesky: {
-    progress: "CHOLESKY · THE DEPENDENCY PROBLEM",
-    title: "One serial pivot unlocks a matrix-wide update.",
-    subtitle:
-      "The hard part is dependency, not FLOPs: pivot j must wait for columns 0,…,j−1. The scientific question is how to keep that exact recurrence while turning the remaining cubic work into wide matrix multiplication.",
-    question:
-      "The pivot is serial. What becomes independent the instant it is known?",
+    question: "Which parts of Cholesky can run in parallel?",
     framing: [
       {
-        label: "01 · MATHEMATICAL TRUTH",
-        title: "The next pivot depends on every old column",
-        detail: "Old directions have already explained part of aⱼⱼ. The new diagonal is the positive residual length, so pivot j cannot jump over its history.",
+        title: "Compute the pivot",
+        detail: "Subtract the contributions from earlier columns. The positive square root of what remains gives the next diagonal entry.",
         math: "§ell_{jj}=§sqrt{a_{jj}-§sum_{k§lt j}§ell_{jk}^{2}}",
       },
       {
-        label: "02 · ALGEBRAIC ESCAPE",
-        title: "A Schur complement isolates everything still unexplained",
-        detail: "Blocking changes no mathematics. It packages the completed block column into one exact rank-b subtraction on the trailing matrix.",
+        title: "Solve a block of columns",
+        detail: "Use the diagonal block to solve for the panel below it. Subtract the panel product from the remaining matrix.",
         math: "S=A_{11}-L_{10}L_{10}^{§mathsf T}",
       },
       {
-        label: "03 · PARALLEL FORM",
-        title: "A narrow causal spine feeds a two-dimensional update",
-        detail: "POTRF and the panel solve remain ordered. Once the panel exists, independent SYRK/GEMM output tiles carry almost all O(n³) work.",
+        title: "Update independent tiles",
+        detail: "Each tile needs the solved panel but writes to its own part of the matrix. The GPU can update these tiles together.",
         math: "§text{pivot}§to§text{panel}§to§{S_{ij}§}_{i§ge j}",
       },
     ],
-    storyTitle: "Watch one pivot create the parallel work",
-    storyIntro:
-      "Follow one concrete invariant from residual energy to a positive pivot, then watch that single scalar decision open an entire column and trailing matrix.",
-    equation: "A = LL<sup>T</sup>",
     invariants: [
       "A is real, symmetric, and positive definite.",
       "L is lower triangular with a strictly positive diagonal.",
@@ -301,10 +288,9 @@ const TUTORIALS = {
     ],
     chapters: [
       {
-        kicker: "01 · START FROM THE PRODUCT",
-        title: "Every entry of L follows from one triangular sum",
-        lead:
-          "Do not begin with POTRF or Tensor Cores. Begin by multiplying a lower-triangular matrix by its transpose and isolate the one unknown that can be solved next.",
+        short: "The triangular sum",
+        title: "Solve one column at a time",
+        lead: "Each entry of A is a dot product of two rows of L. In this 6 × 6 example, follow column 2 from its diagonal pivot to the entries below it.",
         body: [
           "Because L is lower triangular, row i contains nonzeros only through column i. In the product LLᵀ, entry (i,j) therefore receives contributions only from columns k ≤ min(i,j). This is the source of the algorithm’s left-to-right causality.",
           "Assume columns 0,…,j−1 are already known. For the diagonal entry (j,j), every term except lⱼⱼ is known. Positive definiteness makes the remaining radicand positive. Once lⱼⱼ is available, all entries below it can be obtained by division.",
@@ -312,19 +298,19 @@ const TUTORIALS = {
         derivation: [
           [
             "a<sub>ij</sub> = (LL<sup>T</sup>)<sub>ij</sub> = ∑<sub>k=0</sub><sup>min(i,j)</sup> l<sub>ik</sub>l<sub>jk</sub>",
-            "Expand the matrix product and use triangularity to truncate the sum.",
+            "Take the dot product of rows i and j. The highlighted entry is in row 4, column 2, counting from zero.",
           ],
           [
             "a<sub>jj</sub> = ∑<sub>k&lt;j</sub> l<sub>jk</sub><sup>2</sup> + l<sub>jj</sub><sup>2</sup>",
-            "At a diagonal position, split the known history k&lt;j from the new pivot term.",
+            "Separate the completed columns from the unknown pivot. The first two entries in row 2 are both 1.",
           ],
           [
             "l<sub>jj</sub> = √(a<sub>jj</sub> − ∑<sub>k&lt;j</sub> l<sub>jk</sub><sup>2</sup>)",
-            "Choose the positive root; this convention makes the Cholesky factor unique.",
+            "For row 2, subtract 1² + 1² from 11. The positive root gives a pivot of 3.",
           ],
           [
             "l<sub>ij</sub> = (a<sub>ij</sub> − ∑<sub>k&lt;j</sub> l<sub>ik</sub>l<sub>jk</sub>) / l<sub>jj</sub>, &nbsp; i&gt;j",
-            "For every row i>j, subtract the already-explained dot product, then normalize by the new pivot.",
+            "For row 4, the earlier columns contribute 1. Subtract this from 4 and divide by 3 to get 1.",
           ],
         ],
         resultTitle: "Dependency exposed",
@@ -332,10 +318,9 @@ const TUTORIALS = {
           "Column j cannot be computed before columns 0,…,j−1, but all rows i>j inside the newly opened column are mutually parallel once lⱼⱼ is known.",
       },
       {
-        kicker: "02 · LIFT THE RECURRENCE TO BLOCKS",
-        title: "The Schur complement is the blocked recurrence",
-        lead:
-          "Replacing scalars by submatrices does not change the mathematics. It turns dot products into matrix products—the form on which GPUs are efficient.",
+        short: "Block factorization",
+        title: "Factor a block of columns",
+        lead: "Replace a single pivot with a small square block. The same recurrence now updates the rest of the matrix using a matrix product.",
         body: [
           "Partition A after a panel of width b, and give L the matching lower-triangular partition. Multiplying the blocks yields three independent identities. Solving those identities in order produces the classical blocked algorithm.",
           "The trailing matrix S is not an approximation. It is exactly the part of A that remains unexplained after the first block column of L has been accounted for. Since a Schur complement of an SPD matrix is SPD, the same argument can be applied recursively.",
@@ -347,7 +332,7 @@ const TUTORIALS = {
           ],
           [
             "A<sub>00</sub> = L<sub>00</sub>L<sub>00</sub><sup>T</sup>",
-            "Factor the diagonal block: L₀₀ = chol(A₀₀).",
+            "Factor the small diagonal block to get L₀₀.",
           ],
           [
             "A<sub>10</sub> = L<sub>10</sub>L<sub>00</sub><sup>T</sup> &nbsp; ⇒ &nbsp; L<sub>10</sub> = A<sub>10</sub>L<sub>00</sub><sup>−T</sup>",
@@ -369,10 +354,9 @@ const TUTORIALS = {
           "The scalar O(n³) dot products become large SYRK/GEMM updates with high arithmetic intensity, while only the narrow panel remains latency-sensitive.",
       },
       {
-        kicker: "03 · MAP ALGEBRA TO THE GPU",
-        title: "POTRF, TRSM, SYRK, and GEMM form a dependency grammar",
-        lead:
-          "A blocked formula becomes a GPU schedule only after we state which output tile each operation owns and which earlier tiles it consumes.",
+        short: "GPU scheduling",
+        title: "Which tiles can run together?",
+        lead: "Follow one diagonal tile through the factorization. Its dependencies tell us which operations must wait and which ones can run in parallel.",
         body: [
           "At step k, POTRF owns the diagonal tile (k,k). The TRSM tasks below it depend on that pivot but not on one another. Their completion exposes a two-dimensional frontier of trailing updates: SYRK on diagonal tiles and GEMM on off-diagonal tiles.",
           "A fully serialized implementation waits for every trailing update before starting panel k+1. Lookahead needs only the updates that feed the next diagonal and panel tiles. Those critical updates can be prioritized while unrelated work remains in other streams.",
@@ -401,15 +385,14 @@ const TUTORIALS = {
           ["FRONTIER", "SYRK + GEMM", "many independent trailing tiles"],
           ["LOOKAHEAD", "prioritize k+1", "overlap next panel with old updates"],
         ],
-        resultTitle: "The visualization’s meaning",
+        resultTitle: "Reading the task graph",
         result:
           "A node in the task graph is a mathematical dependency, not necessarily a physical kernel launch. Production code may fuse several nodes without changing the partial order.",
       },
       {
-        kicker: "04 · TURN A SMALL SOLVE INTO MATMUL",
-        title: "Invert the tiny pivot block once, reuse it as GEMM",
-        lead:
-          "Triangular solve is mathematically natural, but a small fixed pivot block can be more efficient when its inverse is produced once and consumed by many matrix multiplications.",
+        short: "Reusing an inverse",
+        title: "Reuse a small triangular inverse",
+        lead: "Many tiles share the same diagonal block. Inverting that block once lets every tile use a fast matrix multiplication.",
         body: [
           "For fixed block sizes such as 32, 64, or 128, the diagonal factor is small enough for a specialized on-chip inverse. The inverse is never formed for the full matrix; only the current triangular block is inverted.",
           "This changes the implementation shape, not the factorization. The same L₁₀ is computed, but its dominant work becomes a dense multiply that maps cleanly to Tensor Core tiles. The stability obligation remains tied to the triangular block and the final residual gate.",
@@ -434,13 +417,12 @@ const TUTORIALS = {
         ],
         resultTitle: "Engineering boundary",
         result:
-          "The inverse trick is justified only for a small, controlled block. It buys regular Tensor Core work while the reconstruction check catches unacceptable error amplification.",
+          "Use the inverse only on the small diagonal block. Check the reconstruction afterward because inversion can amplify rounding errors.",
       },
       {
-        kicker: "05 · PARALLELIZE THE CAUSAL RECURRENCE",
-        title: "Damped Newton waves trade exact seriality for residual correction",
-        lead:
-          "A second route views Cholesky as solving F(L)=LLᵀ−A=0. It updates many entries of L together, then remeasures the residual before the next wave.",
+        short: "Newton updates",
+        title: "Correct many entries in one pass",
+        lead: "Start with an estimate of L. Measure how much of A is still missing, update many entries at once and check the error again.",
         body: [
           "Linearizing LLᵀ around the current iterate gives a Sylvester-like correction equation. Solving that equation exactly would reintroduce triangular dependencies, so the kernel uses a diagonal approximation based on the current pivot lⱼⱼ.",
           "Because later columns have less reliable context, the correction is damped as a function of normalized column position j/n. The coefficients are fitted, but the mathematical acceptance rule is not: the final reconstruction residual decides whether this route is valid.",
@@ -463,15 +445,14 @@ const TUTORIALS = {
             "A fitted damping curve limits overshoot; a new residual is formed after each wave.",
           ],
         ],
-        resultTitle: "What is learned and what is guaranteed",
+        resultTitle: "Check the corrected factor",
         result:
-          "Damping coefficients are performance-tuned route parameters. The invariant A≈LLᵀ, positive diagonal, finite values, and zero upper triangle remains the correctness authority.",
+          "Damping coefficients are performance-tuned route parameters. Verify reconstruction, positive diagonal entries, finite values and zeros above the diagonal.",
       },
       {
-        kicker: "06 · CONTROL MIXED-PRECISION ERROR",
-        title: "Causal panels assign precision by error age",
-        lead:
-          "Large matrices are updated panel by panel. A contribution created far in the past will be remeasured many times; a new contribution near the current pivot has almost no opportunity to be corrected.",
+        short: "Mixed precision",
+        title: "Where can we use lower precision?",
+        lead: "An early panel has many chances for its errors to be corrected. Errors near the current pivot affect the next step immediately.",
         body: [
           "After p panels, collect their quantized contributions in a history matrix H⁽ᵖ⁾. The next panel is factored from the residual S⁽ᵖ⁾. Recomputing S at every boundary creates feedback: old quantization errors appear in the measured residual and can be corrected by later panels.",
           "That causal asymmetry motivates an error-age precision schedule. Old panels may use FP4, recent panels FP8, while the current panel, pivots, accumulators, and returned L stay at higher precision. This is a production portfolio, not a claim that one low-precision formula works for every SPD matrix.",
@@ -502,41 +483,29 @@ const TUTORIALS = {
         ],
         resultTitle: "Production principle",
         result:
-          "Precision follows causal sensitivity, not a blanket dtype rule. Shape dispatch and residual gates select among persistent leaves, inverse/GEMM panels, damped waves, and guarded mixed-precision paths.",
+          "Keep the pivot and the returned factor at high precision. A lower-precision history is useful only when the final factor passes the reconstruction and structure checks.",
       },
     ],
   },
   qr: {
-    progress: "HOUSEHOLDER QR · THE SHAPE-OF-WORK PROBLEM",
-    title: "A chain of mirrors becomes two wide matrix multiplies.",
-    subtitle:
-      "Reflector j is defined by the column left behind by reflectors 0,…,j−1, so the panel is a causal chain. The escape is exact composition: once a panel is known, all trailing columns can receive the same transformation together.",
-    question:
-      "Reflectors are dependent. How can their finished action become matrix-shaped without changing the transformation?",
+    question: "How can the GPU combine successive reflections?",
     framing: [
       {
-        label: "01 · MATHEMATICAL TRUTH",
-        title: "Each mirror is chosen from the column produced before it",
-        detail: "A Householder reflector preserves length while sending the active column tail to one axis. The next reflector cannot be known until that update finishes.",
+        title: "Reflect one column",
+        detail: "Reflect the active column onto an axis. The next reflection depends on the updated column.",
         math: "H_jx_j=§alpha_je_1,§qquad H_j^{§mathsf T}H_j=I",
       },
       {
-        label: "02 · ALGEBRAIC ESCAPE",
-        title: "Completed mirrors have one compact representation",
-        detail: "The panel’s ordered product is exactly Qₚ = I − VTVᵀ. T is not decorative notation; it carries the cross-terms created when reflectors compose.",
+        title: "Group the reflections",
+        detail: "Store their directions in V and their interactions in a small triangular matrix T. Together they encode the ordered product.",
         math: "Q_p=H_0H_1§cdots H_{b-1}=I-VTV^{§mathsf T}",
       },
       {
-        label: "03 · PARALLEL FORM",
-        title: "The same geometry becomes a GEMM sandwich",
-        detail: "Panel generation stays narrow, but every trailing column is independent under the finished Qₚ. Projection and lift become two wide matrix multiplies.",
+        title: "Update the remaining columns",
+        detail: "Each column of C receives the same transformation. Two large matrix multiplications project and apply the correction.",
         math: "C§leftarrow C-V[T^{§mathsf T}(V^{§mathsf T}C)]",
       },
     ],
-    storyTitle: "Build the mirror before naming the machinery",
-    storyIntro:
-      "Start with a vector and its target on the same sphere. The stable chord creates one reflector; repeated reflectors expose the serial panel and the exact compact-WY escape.",
-    equation: "A = QR,&nbsp;&nbsp; Q<sup>T</sup>Q = I",
     invariants: [
       "Q is orthogonal, so it preserves lengths and conditioning under multiplication.",
       "R is upper triangular; compact output stores reflector tails and τ instead of dense Q.",
@@ -552,10 +521,9 @@ const TUTORIALS = {
     ],
     chapters: [
       {
-        kicker: "01 · BUILD ONE REFLECTOR",
-        title: "A rank-one orthogonal map zeros an entire column tail",
-        lead:
-          "At column j, QR needs an orthogonal transformation that maps the active vector x to the first coordinate axis without changing its norm.",
+        short: "One reflector",
+        title: "Clear the entries below the diagonal",
+        lead: "Reflect the active column onto the first coordinate axis. Only its first entry survives, and the length stays the same.",
         body: [
           "A Householder reflector mirrors vectors across the hyperplane normal to v. Its rank-one form is cheap to store and apply. We choose the target αe₁ with |α|=‖x‖₂, so the reflected vector has zeros below its first entry.",
           "The implementation first forms a stable raw chord u=x−βe₁, then normalizes it by u₁ so the packed reflector has v₁=1. Its τ must be rescaled with v. The opposite-sign β avoids cancellation; when the active tail is already zero, the source writes τ=0 and leaves the column unchanged.",
@@ -583,10 +551,9 @@ const TUTORIALS = {
           "Apply Hⱼ from the left to rows j:n. Column j becomes triangular, and later columns remain a dense trailing matrix that can be updated in parallel.",
       },
       {
-        kicker: "02 · COMPOSE THE REFLECTORS",
-        title: "QR is a causal chain with a compact representation",
-        lead:
-          "Reflector j depends on the column produced by reflectors 0,…,j−1. That makes panel generation serial, but the resulting orthogonal map need not be materialized as a dense matrix.",
+        short: "Compact storage",
+        title: "Store the reflections that define Q",
+        lead: "Each reflection acts on the previous result. Store its direction and scale so we can reconstruct Q only when needed.",
         body: [
           "After n steps, the transformed matrix is R = Hₙ₋₁⋯H₁H₀A. Since each reflector is symmetric and orthogonal, Q is the reverse product H₀H₁⋯Hₙ₋₁. Sign choices can differ between valid factorizations, so the invariant is A=QR rather than elementwise agreement.",
           "LAPACK-style compact storage overwrites the upper triangle with R, writes v₂: below each diagonal with the leading v₁=1 implicit, and stores one τ value separately. Dense Q is reconstructed only when a consumer needs it.",
@@ -614,11 +581,9 @@ const TUTORIALS = {
           "Generating vⱼ requires the updated column j, so reflectors inside a panel form a dependency chain. Applying a finished reflector to many trailing columns is parallel.",
       },
       {
-        kicker: "03 · BLOCK THE FAR UPDATE",
-        scope: "PANEL REPRESENTATION",
-        title: "Blocked QR finishes b dependent reflectors, then updates C once",
-        lead:
-          "Blocking chooses how many dependent reflectors share one trailing update. Compact WY collects their finished product into Qₚ = I−VTVᵀ, so C is read by matrix multiplies instead of b separate rank-one passes.",
+        short: "Blocked QR",
+        title: "Apply a whole panel at once",
+        lead: "Group b reflectors into a panel. Compact WY lets us apply the entire panel to the remaining columns using matrix multiplication.",
         body: [
           "V stores the b Householder vectors in its columns. T is a small upper-triangular coupling matrix that records their order; it is not generally diagonal because Householder reflectors do not commute.",
           "Each new reflector creates one diagonal τⱼ and one cross-coupling column in T. Once V and T are complete, QR applies Qₚᵀ without forming it. The mathematical page uses upper T; the submission stores the apply-oriented T_apply=Tᵀ and therefore evaluates T_apply(VᵀC) directly.",
@@ -641,7 +606,7 @@ const TUTORIALS = {
             "Lift the coupled correction back to matrix space. No dense Qₚ or Qₚᵀ is formed.",
           ],
         ],
-        derivationLabel: "BLOCKED APPLY",
+        derivationLabel: "Applying the panel",
         flow: [
           ["PANEL", "build V and T", "causal, narrow work"],
           ["PROJECT", "W=VᵀC", "library matmul · Tensor-Core-eligible"],
@@ -653,17 +618,15 @@ const TUTORIALS = {
           "A wider panel improves trailing-update efficiency but lengthens the serial reflector chain and grows local state. Panel width balances those two costs.",
       },
       {
-        kicker: "04 · RECURSE INSIDE THE PANEL",
-        scope: "PANEL SCHEDULE",
-        title: "Recursive QR builds that same b-reflector panel from smaller leaves",
-        lead:
-          "Recursion does not create a second QR algorithm. It changes how the same blocked panel is constructed: factor the left leaf, update the right leaf, factor it, then compose the two compact-WY factors.",
+        short: "Recursive panels",
+        title: "Build a panel from smaller panels",
+        lead: "Factor the left half first, then use it to update the right half. Factor the right half and combine both sets of reflections into one compact representation.",
         body: [
           "The right panel cannot be factored until the left transform has been applied, so recursion does not erase the mathematical dependency. It does package work into cache- and register-friendly subproblems and creates reusable matrix-multiply shapes at each merge.",
           "The off-diagonal block of T is forced by multiplying (I−V₀T₀V₀ᵀ)(I−V₁T₁V₁ᵀ) and matching the result to I−VTVᵀ. This is an exact composition, not a heuristic fusion.",
         ],
         specialDiagram: "qr-panel-strategies",
-        derivationLabel: "RECURSIVE COMPOSITION",
+        derivationLabel: "Combining panels",
         derivation: [
           [
             "Q<sub>0</sub> = I − V<sub>0</sub>T<sub>0</sub>V<sub>0</sub><sup>T</sup>, &nbsp; Q<sub>1</sub> = I − V<sub>1</sub>T<sub>1</sub>V<sub>1</sub><sup>T</sup>",
@@ -687,16 +650,14 @@ const TUTORIALS = {
           "Recursion changes synchronization and locality while preserving exactly the same reflector product. Leaf size becomes a hardware tuning parameter rather than a new numerical method.",
       },
       {
-        kicker: "05 · FOLLOW THE REAL n=352 ROUTE",
-        scope: "PRODUCTION BOUNDARIES",
-        title: "One blocked panel becomes a concrete kernel-and-library DAG",
-        lead:
-          "The current n=352 path turns the blocked equations into four observable boundaries: a 128-column panel megakernel, Gram and compact-T construction, a three-matmul far update, and a terminal 224-column megakernel.",
+        short: "The 352 × 352 case",
+        title: "Trace the panel through the GPU kernels",
+        lead: "For n = 352, the GPU factors 128 columns first. The compact factors from that panel update the remaining 224 columns before the final kernel runs.",
         body: [
           "The first two-CTA cluster emits compact H and τ plus both FP32 and FP16 views of V. The Gram uses FP16 V operands with FP32 accumulation/output; a specialized kernel builds diagonal blocks of the apply-oriented T_apply, and bmm/baddbmm completes its cross block.",
           "The far apply is explicit: FP32 V forms VᵀC, T_apply couples that workspace, then FP16 V and a converted workspace feed the final baddbmm with FP32 output. The remaining 224×224 square is terminal, so its megakernel emits compact H and τ without another external far update. These are real source boundaries, not PLASMA task names.",
         ],
-        derivationLabel: "SOURCE-BACKED ROUTE",
+        derivationLabel: "Kernel sequence",
         derivation: [
           [
             "A<sub>:,0:128</sub> → (H<sub>0</sub>, τ<sub>0</sub>, V<sub>32</sub>, V<sub>16</sub>)",
@@ -726,10 +687,9 @@ const TUTORIALS = {
           "The algorithmic boundary from chapter 3 survives, but one box is not one kernel: panel work is fused, large products stay in library matmuls, and the terminal leaf compiles out data no later stage consumes.",
       },
       {
-        kicker: "06 · GUARD THE FAST LARGE-SHAPE ROUTE",
-        title: "The n=4096 fast path is authorized before it runs",
-        lead:
-          "For the fixed (batch=2,n=4096) case, a sampled input-profile gate decides whether a Gram/CholeskyQR-style micro-panel route is allowed. The gate is a shape-specific source predicate, not a computed condition-number estimate or proof of conditioning.",
+        short: "The fast path",
+        title: "Check the input before taking a shortcut",
+        lead: "For two 4096 × 4096 matrices, the implementation samples the input before choosing Cholesky QR. This quick check cannot guarantee that the matrices are well conditioned.",
         body: [
           "For a tall active panel X with full column rank, form G=XᵀX and factor G=RᵀR. Then Q=XR⁻¹ is orthonormal in exact arithmetic. This is attractive on a GPU because the expensive operations are Gram formation and matrix multiplication.",
           "Q is only an internal panel basis. The selected path applies a sign convention and reconstructs standard FP32 compact Householder H, τ, V, and T data, then composes 64-column children into 128- and 256-column blocks. CholeskyQR is not the returned representation.",
@@ -757,7 +717,7 @@ const TUTORIALS = {
             "Column-sign freedom restores the standard Householder convention. The signed reconstruction writes the public FP32 compact factors.",
           ],
         ],
-        derivationLabel: "FAST-PATH DOMAIN",
+        derivationLabel: "Input checks",
         resultTitle: "Production principle",
         result:
           "Use the algebraically cheaper route only inside its guarded input domain. Here the fallback happens before the specialized solve; output correctness is still judged independently against the public compact-QR contract.",
@@ -765,36 +725,24 @@ const TUTORIALS = {
     ],
   },
   eigh: {
-    progress: "SYMMETRIC EIGH · THE COUPLING PROBLEM",
-    title: "Preserve the spectrum. Change the dependency graph.",
-    subtitle:
-      "A dense symmetric eigenproblem couples every coordinate to every other coordinate. There is no single wide kernel to reveal. The strategy is scientific: preserve the answer while repeatedly changing the representation until independent work appears.",
-    question:
-      "How do we split a globally coupled eigenproblem without changing a single eigenvalue?",
+    question: "How can we split a matrix and keep its eigenvalues?",
     framing: [
       {
-        label: "01 · MATHEMATICAL TRUTH",
-        title: "The spectrum belongs to the transformation, not its coordinates",
-        detail: "An orthogonal similarity rotates the coordinate frame while preserving eigenvalues. That freedom lets us simplify A without solving it yet.",
+        title: "Change coordinates",
+        detail: "Applying an orthogonal change of basis preserves every eigenvalue.",
         math: "A'=H^{§mathsf T}AH,§qquad §lambda_i(A')=§lambda_i(A)",
       },
       {
-        label: "02 · ALGEBRAIC ESCAPE",
-        title: "Dense all-to-all coupling collapses into a chain",
-        detail: "Householder similarities remove long-range interactions until only the diagonal and first off-diagonals remain: a tridiagonal T with the same spectrum.",
+        title: "Reduce to a chain",
+        detail: "Householder reflections clear all but three diagonals. Each row now connects only to its immediate neighbors.",
         math: "T=Q_H^{§mathsf T}AQ_H",
       },
       {
-        label: "03 · PARALLEL FORM",
-        title: "Cut the chain, solve children, reconnect with rank one",
-        detail: "Independent leaves run concurrently. Each merge is only D + ρzzᵀ, whose eigenvalues are bracketed scalar roots; Qₕ then carries the vectors home.",
+        title: "Solve and merge",
+        detail: "Split the chain, solve the two halves independently and restore their coupling with a rank-one update.",
         math: "T§to(T_1§oplus T_2)+§rho uu^{§mathsf T}§to D+§rho zz^{§mathsf T}",
       },
     ],
-    storyTitle: "Turn a dense landscape into a parallel tree",
-    storyIntro:
-      "See the same spectral object in three representations: a quadratic landscape, a nearest-neighbor chain, and independent children joined by one rank-one patch.",
-    equation: "AQ = QΛ,&nbsp;&nbsp; Q<sup>T</sup>Q = I",
     invariants: [
       "Eigenvalues are returned in ascending order and Q has orthonormal columns.",
       "Eigenvector signs are arbitrary; bases inside repeated eigenspaces may rotate.",
@@ -810,13 +758,12 @@ const TUTORIALS = {
     ],
     chapters: [
       {
-        kicker: "01 · DEFINE THE INVARIANT",
-        title: "The answer is a subspace, not a unique array",
-        lead:
-          "For real symmetric A, the spectral theorem guarantees an orthonormal basis of eigenvectors. It also explains why a valid output can differ elementwise from a reference.",
+        short: "Eigenvectors",
+        title: "What makes an eigenbasis valid?",
+        lead: "For real symmetric A, the spectral theorem guarantees an orthonormal basis of eigenvectors. It also explains why a valid output can differ elementwise from a reference.",
         body: [
           "If q is an eigenvector, then −q is equally valid. If several eigenvalues are equal, any orthogonal rotation of their eigenvectors spans the same invariant subspace. Sorting eigenvalues removes permutation ambiguity but cannot remove sign or clustered-subspace ambiguity.",
-          "The checker must therefore test the defining equations. A small spectral residual says each returned vector behaves like an eigenvector; a small orthogonality defect says those vectors form a stable basis.",
+          "Test the defining equations. A small spectral residual says each returned vector behaves like an eigenvector; a small orthogonality defect says those vectors form a stable basis.",
         ],
         derivation: [
           [
@@ -841,10 +788,9 @@ const TUTORIALS = {
           "Do not compare Q element by element. Check eigenvalue order, finite values, the normalized residual, and orthogonality—especially for clustered spectra.",
       },
       {
-        kicker: "02 · REDUCE WITHOUT CHANGING EIGENVALUES",
-        title: "Householder similarity turns dense A into tridiagonal T",
-        lead:
-          "A symmetric matrix can be simplified one column at a time using the same reflector geometry as QR, but the reflector must act from both sides to preserve symmetry.",
+        short: "Tridiagonal form",
+        title: "Reduce the matrix to three diagonals",
+        lead: "A symmetric matrix can be simplified one column at a time using the same reflector geometry as QR, but the reflector must act from both sides to preserve symmetry.",
         body: [
           "Choose Hₖ to zero entries below the first subdiagonal in column k. Apply Hₖ from the left and Hₖᵀ from the right. Since Hₖ is orthogonal, this is a similarity transformation: the matrix representation changes while every eigenvalue remains unchanged.",
           "After n−2 steps, only the diagonal and first off-diagonals remain. Tridiagonal T stores O(n) numbers and admits specialized eigensolvers. Blocked compact-WY application moves much of the two-sided update toward matrix multiplication.",
@@ -878,10 +824,9 @@ const TUTORIALS = {
           "Dense A and tridiagonal T have the same eigenvalues. Their eigenvectors differ by Qₕ, which can be stored as compact reflectors and replayed later.",
       },
       {
-        kicker: "03 · DIVIDE THE TRIDIAGONAL PROBLEM",
-        title: "Cuppen’s cut leaves two solves plus one rank-one patch",
-        lead:
-          "A tridiagonal matrix can be cut at one off-diagonal entry. The two halves become independent, and the removed coupling is represented exactly as a rank-one update.",
+        short: "Divide and conquer",
+        title: "Separate two smaller eigenproblems",
+        lead: "A tridiagonal matrix can be cut at one off-diagonal entry. The two halves become independent, and the removed coupling is represented exactly as a rank-one update.",
         body: [
           "Solve the two child eigensystems independently. Their block-diagonal eigenvector matrix transforms the children into a diagonal matrix D. In that basis, the entire merge problem is diagonal plus ρzzᵀ.",
           "This is why divide-and-conquer exposes parallelism: leaves and sibling subtrees are independent. Synchronization occurs only at merge levels, where the rank-one secular problem couples their spectra.",
@@ -909,10 +854,9 @@ const TUTORIALS = {
           "The computation forms a tree: independent tridiagonal leaves at the bottom, rank-one secular merges above them, and a final eigenvector composition at the root.",
       },
       {
-        kicker: "04 · DERIVE THE SECULAR EQUATION",
-        title: "Each merged eigenvalue is a root between two poles",
-        lead:
-          "The eigenproblem for D+ρzzᵀ can be reduced to a scalar rational equation. Its pole structure supplies brackets, while the eigenvector follows from the same derivation.",
+        short: "The secular equation",
+        title: "Locate the eigenvalues after a merge",
+        lead: "The rank-one correction reduces the merge to a scalar equation. Its poles tell us where to search for each eigenvalue.",
         body: [
           "Start from the eigen-equation and isolate (D−λI)q. Away from a diagonal pole dᵢ, the inverse is trivial because D is diagonal. The remaining unknown scale zᵀq cancels, leaving one scalar condition for λ.",
           "For ρ>0 and sorted, non-deflated dᵢ, the secular function is monotone between adjacent poles and its roots interlace them. Deflation handles repeated poles or negligible zᵢ before root finding. Once λ is known, q has Cauchy form and is normalized.",
@@ -944,10 +888,9 @@ const TUTORIALS = {
           "Pole-aware brackets, deflation, stable evaluation near dᵢ, and reorthogonalization for clustered roots are part of a correct secular solver—not optional refinements.",
       },
       {
-        kicker: "05 · BACK-TRANSFORM AND CERTIFY",
-        title: "Eigenvectors traverse the tree, then the Householder basis",
-        lead:
-          "The secular solver returns eigenvectors in the child-eigenbasis. They must be composed through every divide-and-conquer merge and then mapped from tridiagonal space back to the original dense matrix.",
+        short: "Back-transform",
+        title: "Recover the original eigenvectors",
+        lead: "Each merge returns vectors in the basis of its two subproblems. Combine those bases up the tree, then undo the reduction to recover the eigenvectors of A.",
         body: [
           "Let S contain eigenvectors of T after all merge-level compositions. Since T=QₕᵀAQₕ, multiplying by Qₕ converts each eigenvector of T into an eigenvector of A. Reflectors can be replayed in blocks using compact WY, so dense Qₕ never has to exist independently.",
           "A polar Newton–Schulz correction can reduce a small orthogonality defect, but it does not replace validation. Any repair changes the basis and must be followed by residual, orthogonality, ordering, and finiteness checks.",
@@ -979,16 +922,15 @@ const TUTORIALS = {
           "The conceptual path is A → T → secular merges → S → Q. Each arrow preserves a stated invariant and creates a different GPU workload.",
       },
       {
-        kicker: "06 · PRODUCTION USES GUARDED ROUTES",
-        title: "A batch-wide bitmask drives ordered eigensolver dispatch",
-        lead:
-          "The textbook three-stage route explains the mathematics. The production n=512 dispatcher instead summarizes the whole batch on device, exposes one bitmask to Python, and selects a guarded shortcut or the general solver.",
+        short: "GPU dispatch",
+        title: "Choose a solver for the batch",
+        lead: "For n = 512, the GPU summarizes the whole batch in a single bitmask. Python reads those flags to select a specialized path or the general solver.",
         body: [
           "Three Triton launches compute row summaries, reduce them to five scalars per matrix, and then reduce the batch to one heuristic route bitmask. The bitmask consumes trace, Frobenius energy, the min/max row energy, and four sampled off-diagonal entries; max row L1 is retained as scale metadata for later paths. flags.item() makes the bitmask host-visible.",
           "Python evaluates the resulting bit tests in source order. A shortcut may return directly; the clustered candidate can decline and fall through to the general solver. These are source-specific admissions, not proofs of matrix structure. Some specialist paths apply route-specific checks or repairs; the four-probe shortcut has no shared internal certificate. The public contract remains authoritative.",
         ],
         specialDiagram: "eigh-certified-portfolio",
-        derivationLabel: "SOURCE-BACKED DISPATCH LOGIC",
+        derivationLabel: "Dispatch logic",
         derivation: [
           [
             "e<sub>i</sub>=∑<sub>j</sub>a<sub>ij</sub><sup>2</sup>, &nbsp; d<sub>i</sub>=a<sub>ii</sub>, &nbsp; s<sub>i</sub>=∑<sub>j</sub>|a<sub>ij</sub>|",
@@ -1142,12 +1084,6 @@ function sourceIdentifierMarkup(value) {
     .replaceAll("_", "_<wbr>");
 }
 
-const HERO_MATH = {
-  cholesky: "§source{A}=§solve{L}§solve{L}^{§mathsf T}",
-  qr: "§begin{aligned}§source{A}&=§law{Q}§solve{R}§§§law{Q}^{§mathsf T}§law{Q}&=I§end{aligned}",
-  eigh: "§begin{aligned}§source{A}§solve{Q}&=§solve{Q}§law{§Lambda}§§§solve{Q}^{§mathsf T}§solve{Q}&=I§end{aligned}",
-};
-
 const NOTATION_MATH = {
   cholesky: [
     ["§source{A}", "source"],
@@ -1247,7 +1183,7 @@ const TUTORIAL_MATH = {
       "§source{C_{224§times224}}§longrightarrow(§solve{H_{§mathrm{tail}}},§solve{§tau_{§mathrm{tail}}})",
     ],
     [
-      "§operatorname{route}(§source A)=§begin{cases}§operatorname{Gram/CholeskyQR},&g_{§mathrm{sample}}(A)§§§operatorname{torch.geqrf},&§text{otherwise}§end{cases}",
+      "§begin{aligned}g_{§mathrm{sample}}(§source A)&§Rightarrow §operatorname{CholeskyQR}§§§neg g_{§mathrm{sample}}(§source A)&§Rightarrow §operatorname{torch.geqrf}§end{aligned}",
       "§begin{aligned}§known G&=§source X^{§mathsf T}§source X§§§error{§kappa_2(G)}&=§error{§kappa_2(X)^2}§end{aligned}",
       "§known G=§solve R^{§mathsf T}§solve R",
       "§begin{aligned}§solve{Q_p}&=§source X§solve R^{-1}§§§law{Q_p^{§mathsf T}Q_p}&=I§end{aligned}",
@@ -1289,8 +1225,8 @@ const TUTORIAL_MATH = {
     ],
     [
       "§begin{aligned}§known{e_i}&=§sum_j §source{a_{ij}^2},§quad §known{d_i}=§source{a_{ii}}§§§known{s_i}&=§sum_j|§source{a_{ij}}|§end{aligned}",
-      "§known §phi=§operatorname{bitmask}§left(§operatorname{tr}A,§lVert A§rVert_F^2,§min_i e_i,§max_i e_i,§operatorname{samples}_4(A)§right)",
-      "§operatorname{route}=§operatorname{dispatch}(n,§operatorname{batch},§known{§phi.§operatorname{item}()})",
+      "§begin{aligned}p&=(§operatorname{tr}A,§lVert A§rVert_F^2,§min_i e_i,§max_i e_i)§§§known §phi&=§operatorname{bitmask}(p,§operatorname{samples}_4(A))§end{aligned}",
+      "§begin{aligned}f&=§known{§phi.§operatorname{item}()}§§§operatorname{route}&=§operatorname{dispatch}(n,§operatorname{batch},f)§end{aligned}",
       "§begin{aligned}§source A§solve Q&=§solve Q§law §Lambda,§qquad §law{Q^{§mathsf T}Q}=I§§§operatorname{sorted}(§Lambda)&,§qquad §operatorname{finite}(Q,§Lambda)§end{aligned}",
     ],
   ],
@@ -1835,7 +1771,7 @@ function validateTutorialSchemas() {
     const matrixChapters = MATRIX_STEP_MAPS[algorithm];
     const mathChapters = TUTORIAL_MATH[algorithm];
     const tutorial = TUTORIALS[algorithm];
-    if (!tutorial.question || tutorial.framing?.length !== 3 || !tutorial.storyTitle || !tutorial.storyIntro) {
+    if (!tutorial.question || tutorial.framing?.length !== 3) {
       throw new Error(`${algorithm}: incomplete core-problem framing`);
     }
     if (STORIES[algorithm]?.length !== 5) {
@@ -1893,49 +1829,38 @@ function validateTutorialSchemas() {
   if (totalSteps !== 75) throw new Error(`Expected 75 explicitly mapped derivation steps; found ${totalSteps}`);
 }
 
-function matrixRegionClass(region, row, column) {
+// A blue mark locates the entries used in the selected step. Gray marks
+// supporting data. When the whole array is the subject, keep it unshaded.
+function matrixCellRole(region, row, column, value, tile) {
   const pivot = 2;
-  let focus = false;
-  let secondary = false;
-  let zero = false;
+  if (tile) return value === tile ? "focus" : "";
   switch (region) {
-    case "entry": focus = row === 4 && column === pivot; secondary = column < pivot && row >= column; break;
-    case "row-history": focus = row === pivot && column < pivot; secondary = row === pivot && column === pivot; break;
-    case "pivot": case "tile-pivot": focus = row === pivot && column === pivot; secondary = column < pivot && row >= column; break;
-    case "column": case "tile-column": focus = column === pivot && row > pivot; secondary = row === pivot && column === pivot; break;
-    case "partition": focus = row < 2 && column < 2; secondary = row >= 2 && column < 2; break;
-    case "block00": case "small-block": case "gram": focus = row < 2 && column < 2; break;
-    case "block10": focus = row >= 2 && column < 2; secondary = row < 2 && column < 2; break;
-    case "trailing": focus = row >= 2 && column >= 2; secondary = column < 2; break;
-    case "diag": case "spectrum": focus = row === column; break;
-    case "lower": focus = row >= column; zero = row < column; break;
-    case "history": focus = column < 2 && row >= column; secondary = row >= 2 && column >= 2; break;
-    case "vector": focus = column === 0; break;
-    case "tail": focus = column === 0 && row > 0; secondary = row === 0 && column === 0; break;
-    case "zero-column": focus = column === 0 && row === 0; zero = column === 0 && row > 0; secondary = column > 0; break;
-    case "upper-progress": focus = row <= column && row <= pivot; zero = column <= pivot && row > column; secondary = column > pivot; break;
-    case "upper": focus = row <= column; zero = row > column; break;
-    case "packed": focus = row <= column; secondary = row > column; break;
-    case "wy-panel": case "left-panel": focus = column < 2 && row >= column; secondary = column >= 2; break;
-    case "right-panel": focus = column >= 2 && column < 4 && row >= column - 2; secondary = column < 2; break;
-    case "panel-vt": focus = (column < 2) || (row < 2 && column >= 4); secondary = !focus; break;
-    case "rect-top": focus = row < 2 && column < 4; zero = !focus; break;
-    case "rect-left": focus = column < 4; zero = !focus; break;
-    case "tile-row": focus = row === pivot && column > pivot; secondary = row === pivot && column === pivot; break;
-    case "full": case "dense": case "eigenvectors": focus = true; break;
-    case "symmetric": focus = row === column || Math.abs(row - column) === 1; secondary = row !== column; break;
-    case "band": focus = Math.abs(row - column) <= 1; zero = Math.abs(row - column) > 1; break;
-    case "split": focus = (row < 3 && column < 3) || (row >= 3 && column >= 3); zero = !focus; break;
-    case "split-edge":
-      focus = (row < 3 && column < 3) || (row >= 3 && column >= 3);
-      secondary = (row === 2 && column === 3) || (row === 3 && column === 2);
-      zero = !focus && !secondary;
-      break;
-    case "diagonal-rank1": focus = row === column; secondary = row !== column; break;
-    case "route": focus = (row < 2) || (row >= 2 && row < 4 && column < 3); secondary = !focus; break;
-    default: focus = true;
+    case "entry": return row === 4 && column === pivot ? "focus" : "";
+    case "row-history":
+      if (row !== pivot) return "";
+      return column < pivot ? "focus" : column === pivot ? "secondary" : "";
+    case "pivot": return row === pivot && column === pivot ? "focus" : "";
+    case "column":
+      if (column !== pivot) return "";
+      return row > pivot ? "focus" : row === pivot ? "secondary" : "";
+    case "partition": return column < 2 ? (row < 2 ? "focus" : "secondary") : "";
+    case "block00": return row < 2 && column < 2 ? "focus" : "";
+    case "block10": return column < 2 ? (row >= 2 ? "focus" : "secondary") : "";
+    case "trailing": return column < 2 ? "secondary" : row >= 2 ? "focus" : "";
+    case "spectrum": case "gram": case "diagonal-rank1": return row === column ? "focus" : "";
+    case "history": return column < 2 ? "focus" : "";
+    case "tail": return row > 0 ? "focus" : "secondary";
+    case "first-entry": case "zero-column": case "upper-progress": return row === 0 ? "focus" : "";
+    case "upper": return row <= column ? "focus" : "";
+    case "packed": return row <= column ? "focus" : "secondary";
+    case "wy-panel": return row >= column ? "focus" : "";
+    case "panel-vt": return column >= 4 ? "focus" : "";
+    case "symmetric": return (row === 1 && column === 3) || (row === 3 && column === 1) ? "focus" : "";
+    case "band": return Math.abs(row - column) <= 1 ? "focus" : "";
+    case "split": return (row < 3) === (column < 3) ? "focus" : "";
+    case "split-edge": return (row === 2 && column === 3) || (row === 3 && column === 2) ? "focus" : "";
+    default: return "";
   }
-  return zero ? " matrix-map-zero" : focus ? " matrix-map-focus" : secondary ? " matrix-map-secondary" : "";
 }
 
 const EXECUTION_KIND_COPY = {
@@ -2250,7 +2175,7 @@ function kernelMatrixCellClass(algorithm, mode, row, column, rows, columns) {
     classes.push("is-lower");
     const panel = column >= 3 && column <= 4 && row >= column;
     const trailing = column >= 5 && row >= 5;
-    if (mode === "resident" || mode === "data") classes.push("is-hot");
+    if (mode === "resident" || mode === "data") classes.push(panel ? "is-hot" : "is-resident");
     if (mode === "panel" && panel) classes.push("is-hot");
     if (mode === "update" && trailing) classes.push("is-hot");
     if (mode === "write" && (row === column || row === column + 1)) classes.push("is-written");
@@ -2288,7 +2213,7 @@ function kernelMatrixMarkup(algorithm, mode) {
     }
   }
   return (
-    '<div class="kernel-matrix-heading"><div><span>MATRIX OBJECT</span><strong>' +
+    '<div class="kernel-matrix-heading"><div><strong>' +
       escapeMarkup(microscope.matrix.title) + '</strong></div><p>' + escapeMarkup(microscope.matrix.subtitle) + "</p></div>" +
     '<div class="kernel-matrix-frame kernel-matrix-' + algorithm + '" style="--matrix-columns:' + columns + ';--matrix-rows:' + rows + '">' +
       '<span class="kernel-matrix-axis is-column-axis">' + escapeMarkup(microscope.matrix.columnLabel) + "</span>" +
@@ -2299,10 +2224,10 @@ function kernelMatrixMarkup(algorithm, mode) {
   );
 }
 
-function kernelWarpChips(count, owner, selectedIndex = -1) {
+function kernelWarpChips(count, owner, selectedIndex = -1, firstWarp = 0) {
   return Array.from({ length: count }, (_, index) => (
     '<i data-kernel-warp="' + owner + (index === selectedIndex ? " selected" : "") + '">' +
-      "W" + index + "</i>"
+      "W" + (index + firstWarp) + "</i>"
   )).join("");
 }
 
@@ -2312,7 +2237,7 @@ function kernelOwnerMarkup(algorithm) {
       '<div class="kernel-owner-diagram kernel-owner-cholesky">' +
         '<article class="kernel-cta-card"><header><span>ONE SOFTWARE CTA</span><strong>256 threads · 8 warps</strong></header>' +
           '<div class="kernel-warp-group is-consumer"><div><b>CONSUMERS</b><span>tid 0–127</span></div>' + kernelWarpChips(4, "consumer") + "</div>" +
-          '<div class="kernel-warp-group is-producer"><div><b>PRODUCERS</b><span>tid 128–255</span></div>' + kernelWarpChips(4, "producer") + "</div>" +
+          '<div class="kernel-warp-group is-producer"><div><b>PRODUCERS</b><span>tid 128–255</span></div>' + kernelWarpChips(4, "producer", -1, 4) + "</div>" +
         "</article>" +
       "</div>"
     );
@@ -2362,7 +2287,7 @@ function kernelMemoryMarkup(algorithm) {
       kernelMemoryNode("tmem", "tmem", "TMEM", "FP32 · 128×256"),
       kernelMemoryNode("register", "register", "REG FILE", "4 × 128×64 slices"),
       kernelMemoryNode("output", "gmem", "GLOBAL", "FP32 L + FP4 cache"),
-    ].join('<span class="kernel-memory-arrow" aria-hidden="true">→</span>');
+    ].join('<span class="kernel-memory-arrow" aria-hidden="true">↓</span>');
     sync = '<div data-kernel-node="ready" class="kernel-sync-token"><b>READY[s, parity]</b><span>TMA bytes are visible</span></div>' +
       '<div data-kernel-node="empty" class="kernel-sync-token"><b>EMPTY[s, parity]</b><span>tcgen05 commit permits reuse</span></div>';
   } else if (algorithm === "qr") {
@@ -2373,7 +2298,7 @@ function kernelMemoryMarkup(algorithm) {
       kernelMemoryNode("dsm", "smem", "REMOTE DSM", "rank 1 leaf"),
       kernelMemoryNode("simt rank1", "compute", "SIMT", "shuffle + FP32 FMA"),
       kernelMemoryNode("output", "gmem", "GLOBAL", "H + τ + V"),
-    ].join('<span class="kernel-memory-arrow" aria-hidden="true">→</span>');
+    ].join('<span class="kernel-memory-arrow" aria-hidden="true">↓</span>');
     sync = '<div data-kernel-node="ready" class="kernel-sync-token"><b>LEAF MBARRIER</b><span>4×352 values + 4 τ complete</span></div>' +
       '<div class="kernel-sync-token"><b>BOUNDARY</b><span>Gram/T/apply are later operations</span></div>';
     off = '<div class="kernel-inactive-units"><span>TENSOR CORE <b>NOT USED IN THIS PANEL KERNEL</b></span><span>TMEM <b>NOT USED</b></span></div>';
@@ -2384,15 +2309,16 @@ function kernelMemoryMarkup(algorithm) {
       kernelMemoryNode("register", "register", "REG FILE", "FMA + reduction partials"),
       kernelMemoryNode("simt", "compute", "SIMT", "FP32 FMA + shuffle"),
       kernelMemoryNode("output", "gmem", "GLOBAL", "d · e · saved V"),
-    ].join('<span class="kernel-memory-arrow" aria-hidden="true">→</span>');
+    ].join('<span class="kernel-memory-arrow" aria-hidden="true">↓</span>');
     sync = '<div data-kernel-node="ready" class="kernel-sync-token"><b>PANEL BARRIER</b><span>4-reflector update is visible</span></div>' +
       '<div class="kernel-sync-token"><b>ROUTE BOUNDARY</b><span>solver and WY replay launch later</span></div>';
     off = '<div class="kernel-inactive-units"><span>TENSOR CORE <b>OFF</b></span><span>TMA <b>OFF</b></span><span>TMEM <b>OFF</b></span></div>';
   }
   return (
-    '<section class="kernel-memory-diagram"><header><span>LOGICAL DATA PATH · SOURCE DERIVED</span><b>Not a physical SM floorplan</b></header>' +
+    '<section class="kernel-memory-diagram"><header><span>Memory and compute</span></header>' +
       '<div class="kernel-memory-flow">' + nodes + "</div>" +
       '<div class="kernel-sync-row">' + sync + "</div>" + off +
+      '<div class="kernel-hardware-legend">' + kernelLegendMarkup(window.KERNEL_MICROSCOPES[algorithm]) + "</div>" +
     "</section>"
   );
 }
@@ -2418,50 +2344,59 @@ function kernelLegendMarkup(microscope) {
 
 function selectedKernelCasesMarkup(algorithm) {
   const microscope = window.KERNEL_MICROSCOPES[algorithm];
-  const initial = microscope.phases[0];
-  const phaseButtons = microscope.phases.map((phase, index) => (
-    '<button type="button" role="tab" data-kernel-phase="' + index + '" aria-selected="' + (index === 0) + '">' +
-      '<span>' + String(index + 1).padStart(2, "0") + '</span><b>' + escapeMarkup(phase.short) +
-      '</b><small>' + escapeMarkup(phase.question) + "</small></button>"
-  )).join("");
-  return (
-    '<section id="kernel-focus" class="kernel-focus kernel-microscope-section" data-kernel-algorithm="' + algorithm + '" data-kernel-phase-index="0">' +
-      '<header class="kernel-focus-header">' +
-        '<div><p class="section-label">SOURCE-BACKED KERNEL MICROSCOPE</p><h2>' + microscope.thesis + "</h2></div>" +
-        '<p>' + microscope.intro + "</p>" +
-      "</header>" +
-      '<article class="kernel-microscope">' +
-        '<header class="kernel-microscope-title"><div><span>' + microscope.caseLabel + '</span><code>' +
-          sourceIdentifierMarkup(microscope.kernel) + '</code></div><p>One representative kernel, opened all the way down to its synchronization contract.</p></header>' +
-        '<ol class="kernel-route-strip" aria-label="Actual production route">' + kernelRouteMarkup(microscope) + "</ol>" +
-        '<dl class="kernel-fact-rail">' + kernelFactRailMarkup(microscope) + "</dl>" +
-        '<nav class="kernel-phase-tabs" role="tablist" aria-label="Kernel microscope layers">' + phaseButtons + "</nav>" +
-        '<div class="kernel-microscope-body">' +
-          '<div class="kernel-stage">' +
-            '<section id="kernel-matrix-zone" class="kernel-matrix-zone">' + kernelMatrixMarkup(algorithm, initial.matrixMode) + "</section>" +
-            '<section class="kernel-owner-zone"><header><span>CTA / WARP / LANE OWNERSHIP</span><b>Logical ownership from source</b></header>' +
-              kernelOwnerMarkup(algorithm) + "</section>" +
-            kernelMemoryMarkup(algorithm) +
-          "</div>" +
-          '<aside class="kernel-phase-detail" role="tabpanel">' +
-            '<div class="kernel-phase-index"><span id="kernel-phase-number">01 / 05</span><b id="kernel-phase-question">' + escapeMarkup(initial.question) + "</b></div>" +
-            '<h3 id="kernel-phase-title">' + escapeMarkup(initial.title) + "</h3>" +
-            '<p id="kernel-phase-summary">' + escapeMarkup(initial.summary) + "</p>" +
-            '<div id="kernel-phase-math" class="kernel-phase-math">' + mathMarkup(initial.math, escapeMarkup(initial.fallback)) + "</div>" +
-            '<dl class="kernel-phase-facts">' +
-              '<div><dt>THREAD OWNERSHIP</dt><dd id="kernel-phase-ownership">' + escapeMarkup(initial.ownership) + "</dd></div>" +
-              '<div><dt>DATA MOVEMENT</dt><dd id="kernel-phase-movement">' + escapeMarkup(initial.movement) + "</dd></div>" +
-              '<div><dt>STATE ADVANCES WHEN</dt><dd id="kernel-phase-advance">' + escapeMarkup(initial.advance) + "</dd></div>" +
-            "</dl>" +
-            '<div class="kernel-code-landmark"><span>CONDENSED SOURCE LANDMARK</span><pre id="kernel-phase-code"><code>' + escapeMarkup(initial.code) + "</code></pre></div>" +
-            '<p class="kernel-evidence-boundary"><b>EVIDENCE BOUNDARY</b> Source proves logical ownership, buffers, instructions, and synchronization. Without an Nsight trace, this diagram does not claim CTA→SM placement, occupancy, achieved bandwidth, or phase timing.</p>' +
-          "</aside>" +
-        "</div>" +
-        '<footer class="kernel-microscope-footer"><div class="kernel-hardware-legend">' + kernelLegendMarkup(microscope) + "</div>" +
-          '<nav><a href="' + microscope.definitionUrl + '" target="_blank" rel="noreferrer">' + escapeMarkup(microscope.definitionLabel) + '</a><a href="' + microscope.launchUrl + '" target="_blank" rel="noreferrer">' + escapeMarkup(microscope.launchLabel) + '</a><a href="' + microscope.routeUrl + '" target="_blank" rel="noreferrer">' + escapeMarkup(microscope.routeLabel) + "</a></nav></footer>" +
-      "</article>" +
-    "</section>"
-  );
+  const phaseButtons = microscope.phases.map((phase, index) => `
+    <button type="button" role="tab" id="phase-${index}" data-kernel-phase="${index}" aria-controls="phase-view">
+      <span>0${index + 1}</span>${escapeMarkup(phase.short)}
+    </button>`).join("");
+  return `
+    <section id="kernel-focus" class="kernel-focus" data-kernel-algorithm="${algorithm}">
+      <header class="kernel-focus-header">
+        <span class="section-label">Kernel explorer</span>
+        <h2>${microscope.thesis}</h2>
+        <p>${microscope.intro}</p>
+      </header>
+      <details class="kernel-launch">
+        <summary>Launch configuration and route</summary>
+        <p>${microscope.caseLabel}</p>
+        <code>${sourceIdentifierMarkup(microscope.kernel)}</code>
+        <ol class="kernel-route-strip" aria-label="Production route">${kernelRouteMarkup(microscope)}</ol>
+        <dl class="kernel-fact-rail">${kernelFactRailMarkup(microscope)}</dl>
+      </details>
+      <article class="kernel-microscope">
+        <div class="kernel-phase-tabs" role="tablist" aria-label="Kernel phases">${phaseButtons}</div>
+        <div class="kernel-microscope-body" id="phase-view" role="tabpanel" tabindex="0">
+          <div class="kernel-phase-detail">
+            <div id="kernel-phase-question"></div>
+            <h3 id="kernel-phase-title"></h3>
+            <p id="kernel-phase-summary"></p>
+            <div id="kernel-phase-math" class="kernel-phase-math"></div>
+            <pre id="kernel-phase-code" aria-label="Condensed source excerpt"><code></code></pre>
+            <details class="phase-notes">
+              <summary>Thread and memory details</summary>
+              <dl class="kernel-phase-facts">
+                <div><dt>Thread ownership</dt><dd id="kernel-phase-ownership"></dd></div>
+                <div><dt>Data movement</dt><dd id="kernel-phase-movement"></dd></div>
+                <div><dt>Synchronization</dt><dd id="kernel-phase-advance"></dd></div>
+              </dl>
+            </details>
+          </div>
+          <div class="kernel-stage">
+            <section id="kernel-matrix-zone" class="kernel-matrix-zone"></section>
+            <section class="kernel-owner-zone">${kernelOwnerMarkup(algorithm)}</section>
+            ${kernelMemoryMarkup(algorithm)}
+            <button type="button" id="all-diagrams" aria-expanded="false">Show all diagrams</button>
+          </div>
+        </div>
+        <footer class="kernel-microscope-footer">
+          <p>The diagrams show how the source assigns work. Measuring occupancy, bandwidth or time requires a GPU trace.</p>
+          <nav aria-label="Kernel source">
+            <a href="${microscope.definitionUrl}" target="_blank" rel="noreferrer">${escapeMarkup(microscope.definitionLabel)}</a>
+            <a href="${microscope.launchUrl}" target="_blank" rel="noreferrer">${escapeMarkup(microscope.launchLabel)}</a>
+            <a href="${microscope.routeUrl}" target="_blank" rel="noreferrer">${escapeMarkup(microscope.routeLabel)}</a>
+          </nav>
+        </footer>
+      </article>
+    </section>`;
 }
 
 function renderKernelMicroscopePhase(algorithm, index, typeset = true) {
@@ -2476,7 +2411,7 @@ function renderKernelMicroscopePhase(algorithm, index, typeset = true) {
     button.setAttribute("aria-selected", String(selected));
     button.tabIndex = selected ? 0 : -1;
   });
-  root.querySelector("#kernel-phase-number").textContent = String(index + 1).padStart(2, "0") + " / 05";
+  $("phase-view").setAttribute("aria-labelledby", "phase-" + index);
   root.querySelector("#kernel-phase-question").textContent = phase.question;
   root.querySelector("#kernel-phase-title").textContent = phase.title;
   root.querySelector("#kernel-phase-summary").textContent = phase.summary;
@@ -2496,7 +2431,10 @@ function renderKernelMicroscopePhase(algorithm, index, typeset = true) {
   const formula = root.querySelector("#kernel-phase-math");
   if (window.MathJax?.typesetClear) window.MathJax.typesetClear([formula]);
   formula.innerHTML = mathMarkup(phase.math, escapeMarkup(phase.fallback));
-  if (typeset) queueMathTypeset(formula);
+  if (typeset) {
+    const panel = $("phase-view");
+    loadTypesetter().then(() => queueMathTypeset(panel));
+  }
 }
 
 function initializeKernelMicroscope(algorithm) {
@@ -2516,10 +2454,16 @@ function initializeKernelMicroscope(algorithm) {
       renderKernelMicroscopePhase(algorithm, next);
     };
   });
+  const expand = $("all-diagrams");
+  expand.onclick = () => {
+    const expanded = root.classList.toggle("is-expanded");
+    expand.setAttribute("aria-expanded", String(expanded));
+    expand.textContent = expanded ? "Show current diagram" : "Show all diagrams";
+  };
   renderKernelMicroscopePhase(algorithm, 0, false);
 }
 
-function matrixStateGrid(snapshot, annotation) {
+function matrixStateGrid(snapshot, annotation, stepIndex) {
   if (snapshot.kind === "descriptor") {
     const rows = snapshot.descriptor.map(([key, value]) => `
       <div><span>${key}</span><b>${richMath(value)}</b></div>
@@ -2527,30 +2471,62 @@ function matrixStateGrid(snapshot, annotation) {
     return `
       <div class="matrix-state-visual matrix-state-visual-descriptor">
         <div class="matrix-descriptor">
-          <strong>DATA OBJECT · NOT A MATRIX ITERATE</strong>
+          <strong>Data object</strong>
           <div>${rows}</div>
         </div>
       </div>
     `;
   }
-  const values = snapshot.values;
-  const format = window.MatrixWorkedStates.format;
+  // The worked states share a 6 × 6 backing array. Drop padding around
+  // standalone operands, but retain the coordinates of in-place updates.
+  const { values } = snapshot;
   const region = snapshot.region || annotation.region;
-  const columns = values[0].length;
-  const columnLabels = Array.from({ length: columns }, (_, column) => `<span>${column}</span>`).join("");
-  const rows = values.map((rowValues, row) => {
-    const cells = rowValues.map((value, column) => {
-      const rendered = format(value);
-      const compact = rendered.length >= 5 ? " matrix-map-compact" : "";
-      return `<span class="matrix-map-cell${matrixRegionClass(region, row, column)}${compact}">${rendered}</span>`;
+  const standalone = ["tail", "first-entry", "vector", "zero-column", "small-block", "rect-left", "rect-top", "wy-panel", "gram"].includes(region);
+  const tile = snapshot.kind === "tile" ? ["P", "T", "S", "G"][stepIndex] : null;
+  const rows = values.map((_, i) => i).filter((i) =>
+    !standalone || values[i].some((v) => v !== "·"));
+  const columns = values[0].map((_, j) => j).filter((j) =>
+    !standalone || values.some((row) => row[j] !== "·"));
+  const focusedColumns = new Set();
+  let maxCharacters = 0;
+  let focusCount = 0;
+  let hasGaps = false;
+  const body = rows.map((i) => {
+    const cells = columns.map((j) => {
+      const value = values[i][j];
+      const text = window.MatrixWorkedStates.format(value);
+      maxCharacters = Math.max(maxCharacters, text.length);
+      if (text === "·") {
+        hasGaps = true;
+        return '<td class="matrix-map-empty" aria-label="Not shown">·</td>';
+      }
+      const role = matrixCellRole(region, i, j, value, tile) || (text === "0" ? "zero" : "");
+      if (role === "focus") {
+        focusedColumns.add(j);
+        focusCount++;
+      }
+      return `<td class="matrix-map-cell${role ? " matrix-map-" + role : ""}">${text}</td>`;
     }).join("");
-    return `<div class="matrix-state-row"><b>${row}</b><div class="matrix-state-values" style="--matrix-columns:${columns}">${cells}</div></div>`;
+    return `<tr><th scope="row" aria-label="Row ${i}">${i}</th>${cells}</tr>`;
   }).join("");
+  const labels = columns.map((j) => {
+    const active = focusedColumns.has(j) && focusedColumns.size < columns.length;
+    return `<th scope="col" class="${active ? "is-coordinate" : ""}" aria-label="Column ${j}">${j}</th>`;
+  }).join("");
+  const notes = [];
+  if (snapshot.kind === "numeric" && values.flat().some((n) => typeof n === "number" && !Number.isInteger(n))) notes.push("Rounded values");
+  if (hasGaps) notes.push("·  Not shown");
+  const field = focusCount === rows.length * columns.length ? "whole" : focusCount <= 3 ? "point" : "area";
   return `
     <div class="matrix-state-visual">
-      <div class="matrix-axis-caption"><span>i ↓</span><b>column j →</b></div>
-      <div class="matrix-column-labels" style="--matrix-columns:${columns}"><i></i>${columnLabels}</div>
-      <div class="matrix-map-grid">${rows}</div>
+      <div class="matrix-brackets${columns.length === 1 ? " is-vector" : ""}" style="--columns:${columns.length}">
+        <table class="matrix-map-grid" data-field="${field}" data-length="${maxCharacters}"
+          aria-label="${escapeMarkup(snapshot.fallback)}, ${rows.length} rows by ${columns.length} columns">
+          <thead><tr><td></td>${labels}</tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+      ${notes.length ? `<div class="matrix-key">${notes.map((s) => `<span>${s}</span>`).join("")}</div>` : ""}
     </div>
   `;
 }
@@ -2562,15 +2538,15 @@ function matrixMapMarkup(algorithm, annotation, chapterIndex, stepIndex) {
     return `<figure class="matrix-map matrix-map-error"><header><span>CURRENT DATA STATE</span><b>STATE UNAVAILABLE</b></header></figure>`;
   }
   return `
-    <figure class="matrix-map matrix-map-${annotation.tone}">
+    <figure class="matrix-map">
       <div class="matrix-state-identity">
-        <div class="matrix-state-title">${mathMarkup(snapshot.tex, snapshot.fallback, true)}<b>${snapshot.badge}</b></div>
+        <div class="matrix-state-title">${mathMarkup(snapshot.tex, snapshot.fallback, true)}${snapshot.kind === "numeric" ? "" : `<b>${snapshot.badge}</b>`}</div>
         <div class="matrix-state-detail">${richMath(snapshot.detail)}</div>
       </div>
-      ${matrixStateGrid(snapshot, annotation)}
+      ${matrixStateGrid(snapshot, annotation, stepIndex)}
       <figcaption>
         <div class="matrix-map-object">
-          ${mathMarkup(annotation.object, decodeTex(annotation.object), true)}
+          ${mathMarkup(annotation.object, escapeMarkup(storyMathFallback(annotation.object)), true)}
           <span>${richMath(annotation.label)}</span>
         </div>
       </figcaption>
@@ -2581,156 +2557,141 @@ function matrixMapMarkup(algorithm, annotation, chapterIndex, stepIndex) {
 const STORIES = {
   cholesky: [
     {
-      label: "BEAT 1 · THE CONTRACT",
-      title: "Recover the one triangular coordinate system with positive lengths",
-      copy:
-        "A symmetric positive-definite matrix stores a consistent set of inner products. Cholesky asks for the unique lower-triangular L with positive diagonal whose rows reproduce those inner products.",
+      label: "The goal",
+      title: "Find the triangular factor",
+      copy: "Start with a symmetric positive-definite matrix A. We want a lower triangular matrix L whose rows reproduce the entries of A through dot products.",
       math: "§source A=§solve L§solve L^{§mathsf T},§qquad §solve{§ell_{jj}}>0",
-      cue: "The positive diagonal removes the sign ambiguity; we are recovering lengths, not choosing arbitrary square roots.",
+      cue: "The top-left entry is 9, so the first diagonal entry of L must be √9 = 3.",
     },
     {
-      label: "BEAT 2 · THE DEPENDENCY",
-      title: "Previous columns explain part of the new vector",
-      copy:
-        "At pivot j, directions 0,…,j−1 already exist. Their projections contribute the orange length. The only genuinely new information is the component perpendicular to that known span.",
+      label: "The dependency",
+      title: "Subtract the known part",
+      copy: "Each diagonal entry of A is a squared row length. Earlier columns of L account for part of it. The remainder is the squared length of a perpendicular component.",
       math: "§source{a_{jj}}=§known{§sum_{k§lt j}§ell_{jk}^{2}}+§error{§text{unexplained energy}}",
       mathLines: [
         "§error{r_j^2}=§source{a_{jj}}-§known{§sum_{k§lt j}§ell_{jk}^{2}}",
         "§source{a_{jj}}=§known{§sum_{k§lt j}§ell_{jk}^{2}}+§error{r_j^2}",
       ],
-      cue: "This is Pythagoras in a growing orthogonal coordinate system.",
+      cue: "In the second row, the known entry is 1. That leaves 10 − 1² = 9.",
     },
     {
-      label: "BEAT 3 · THE UNLOCK",
-      title: "The pivot is the length of the residual",
-      copy:
-        "Subtract the energy already explained by old directions. What remains is a squared length, so the positive square root is not an arbitrary recipe—it is the new orthogonal component’s length.",
+      label: "The pivot",
+      title: "Take the positive root",
+      copy: "The next pivot is the length of that perpendicular component. Taking the positive square root fixes its sign and makes the factor unique.",
       math: "§solve{§ell_{jj}}=§sqrt{§error{§source{a_{jj}}-§known{§sum_{k§lt j}§ell_{jk}^{2}}}}",
-      cue: "Positive definiteness says this residual length is real and nonzero.",
+      cue: "Our second pivot is √9 = 3. Positive definiteness ensures each pivot is greater than zero.",
     },
     {
-      label: "BEAT 4 · THE FAN-OUT",
-      title: "One new direction opens many projections at once",
-      copy:
-        "After ℓⱼⱼ is known, every later vector can project onto direction j independently. That is the fan-out: one causal pivot followed by a wide parallel frontier.",
+      label: "Parallel work",
+      title: "Fill a column in parallel",
+      copy: "Once the pivot is known, each row below it subtracts its own dot product and divides by the same pivot. No row needs another row’s result.",
       math: "§solve{§ell_{ij}}=§frac{§error{§source{a_{ij}}-§known{§sum_{k§lt j}§ell_{ik}§ell_{jk}}}}{§solve{§ell_{jj}}},§qquad i§gt j",
       mathLines: [
         "§error{r_{ij}}=§source{a_{ij}}-§known{§sum_{k§lt j}§ell_{ik}§ell_{jk}}",
         "§solve{§ell_{ij}}=§frac{§error{r_{ij}}}{§solve{§ell_{jj}}},§qquad i§gt j",
       ],
-      cue: "Serial depth lives in the pivots; throughput lives in the projection frontier.",
+      cue: "A GPU can assign these rows to different threads.",
     },
     {
-      label: "BEAT 5 · THE BLOCKED FORM",
-      title: "The Schur complement turns the frontier into matrix multiplication",
-      copy:
-        "Group several completed columns into L₁₀. Their entire contribution to the unfinished matrix is the rank-b product L₁₀L₁₀ᵀ. Subtract it once, and the same Cholesky problem remains on a smaller SPD matrix.",
+      label: "Blocking",
+      title: "Update the remaining matrix",
+      copy: "Group the completed columns into a panel. Subtract its contribution from the remaining block to get a smaller positive-definite matrix S, the Schur complement.",
       math: "§error S=§source A_{11}-§known L_{10}L_{10}^{§mathsf T}=§solve L_{11}L_{11}^{§mathsf T}",
       mathLines: [
         "§error S=§source A_{11}-§known L_{10}L_{10}^{§mathsf T}",
         "§error S=§solve L_{11}L_{11}^{§mathsf T}",
       ],
-      cue: "Blocking does not approximate the recurrence. It reveals where the cubic work is a two-dimensional SYRK/GEMM update.",
+      cue: "The GPU can update many tiles of S at once using matrix multiplication.",
     },
   ],
   qr: [
     {
-      label: "BEAT 1 · THE GEOMETRIC GOAL",
-      title: "Move a column onto an axis without changing its length",
-      copy:
-        "The active column tail is a vector x. QR wants an orthogonal map that sends x to ±‖x‖e₁. Both endpoints lie on the same circle because orthogonal transformations preserve length.",
+      label: "The goal",
+      title: "Reflect a column onto an axis",
+      copy: "Treat the active part of a column as a vector. Reflect it onto the first axis so only its first entry survives. Both endpoints lie on the same circle.",
       math: "§source x§longmapsto §solve §beta e_1,§qquad |§solve §beta|=§lVert §source x§rVert_2",
-      cue: "Zeroing coordinates is a geometric motion, not a sequence of unrelated arithmetic tricks.",
+      cue: "The zeros we need come from a reflection that preserves length.",
     },
     {
-      label: "BEAT 2 · THE STABLE MIRROR",
-      title: "Aim for the far endpoint so the normal survives rounding",
-      copy:
-        "The difference u=x−βe₁ is normal to the mirror. Choose β with the opposite sign from x₁: the chord stays long instead of nearly cancelling, so its direction remains measurable in floating point.",
+      label: "Stability",
+      title: "Choose the farther endpoint",
+      copy: "The difference between the column and its target defines the mirror’s normal. Choose the sign opposite to the first entry to keep this difference large.",
       math: "§solve §beta=-§operatorname{copysign}(§lVert §source x§rVert_2,x_1),§qquad §solve u=§source x-§solve §beta e_1",
       mathLines: [
         "§solve §beta=-§operatorname{copysign}(§lVert §source x§rVert_2,x_1)",
         "§solve u=§source x-§solve §beta e_1",
       ],
-      cue: "The famous sign rule is not a trick; it is the geometry of choosing the numerically visible chord.",
+      cue: "Subtracting nearby endpoints can erase significant digits.",
     },
     {
-      label: "BEAT 3 · THE CAUSAL CHAIN",
-      title: "The next mirror sees the matrix left by the previous one",
-      copy:
-        "H₀ zeros the first column tail, but it also changes every trailing column. Only after that update can H₁ be constructed from the new second column. Panel generation is therefore genuinely ordered.",
+      label: "The dependency",
+      title: "Build one mirror at a time",
+      copy: "The first reflection clears the first column below the diagonal. It also changes the second column, which determines the next reflection.",
       math: "§known A^{(j+1)}=H_j§source A^{(j)},§qquad §source A^{(0)}=A,§quad §solve A^{(n-1)}=R",
       mathLines: [
         "§known A^{(j+1)}=H_j§source A^{(j)}",
         "§source A^{(0)}=A,§qquad §solve A^{(n-1)}=R",
       ],
-      cue: "This dependency—not launch overhead—is the serial floor that an implementation must respect.",
+      cue: "Each reflection needs the result of the previous one.",
     },
     {
-      label: "BEAT 4 · THE ALGEBRAIC ESCAPE",
-      title: "A finished panel of mirrors becomes one compact motion",
-      copy:
-        "Multiplying reflectors creates cross-terms, so stacking their normals in V is not enough. The small triangular T records exactly those interactions and gives the identity Qₚ=I−VTVᵀ.",
+      label: "Compact storage",
+      title: "Combine the reflections",
+      copy: "Store the reflection directions in V. Multiplying the reflections creates cross terms, which fit into a small triangular matrix T.",
       math: "§law{H_0H_1§cdots H_{b-1}}=§law{I-§solve V§solve T§solve V^{§mathsf T}}",
-      cue: "A new symbol earns its place only because composition produces information that V alone cannot carry.",
+      cue: "Together V and T encode the whole panel in compact WY form.",
     },
     {
-      label: "BEAT 5 · THE MATRIX-SHAPED WORK",
-      title: "Every trailing column now receives the same GEMM sandwich",
-      copy:
-        "Once V and T are fixed, the columns of C no longer depend on one another. Project all of them into the reflector basis, apply the tiny coupling, then lift the correction back in two wide matrix multiplies.",
+      label: "Parallel work",
+      title: "Update the remaining columns",
+      copy: "Once V and T are known, every column of C can receive the same transformation independently.",
       math: "§source C§leftarrow §source C-§solve V[§solve T^{§mathsf T}(§solve V^{§mathsf T}§source C)]",
-      cue: "The panel stays serial because the mathematics says so; the wide trailing update becomes the work the GPU is built to reuse.",
+      cue: "Two large matrix products project the columns and apply the correction. A small triangular product connects them.",
     },
   ],
   eigh: [
     {
-      label: "BEAT 1 · THE SPECTRAL OBJECT",
-      title: "A symmetric matrix draws a quadratic landscape",
-      copy:
-        "For every unit direction x, the number xᵀAx is the height of the quadratic form. In two dimensions its level sets are ellipses. The special directions where the ellipse stops mixing coordinates are eigenvectors.",
+      label: "The goal",
+      title: "Find the principal directions",
+      copy: "An eigenvector keeps its direction up to a scale factor when multiplied by A. That scale is its eigenvalue. For the positive-definite example shown, the axes of each level ellipse give these directions.",
       math: "§law{§mathcal R_A(x)}=§frac{x^{§mathsf T}§source A x}{x^{§mathsf T}x}",
-      cue: "Eigenvectors are the landscape’s intrinsic axes; eigenvalues are its curvatures along them.",
+      cue: "The Rayleigh quotient equals the eigenvalue along an eigenvector.",
     },
     {
-      label: "BEAT 2 · THE INVARIANT MOVE",
-      title: "An orthogonal similarity rotates the coordinate frame",
-      copy:
-        "Multiplying by H on both sides expresses the same quadratic landscape in a rotated basis. The picture does not stretch, so its eigenvalues cannot change.",
+      label: "Changing basis",
+      title: "Keep the same eigenvalues",
+      copy: "An orthogonal change of coordinates preserves the underlying quadratic form. Only the matrix representing it changes.",
       math: "§error{A'}=§solve H^{§mathsf T}§source A§solve H,§qquad §law{§lambda_i(A')}=§law{§lambda_i(A)}",
       mathLines: [
         "§error{A'}=§solve H^{§mathsf T}§source A§solve H",
         "§law{§lambda_i(A')}=§law{§lambda_i(A)}",
       ],
-      cue: "Two-sided Householder reduction is repeated coordinate rotation with controlled zeros.",
+      cue: "We can use this freedom to introduce zeros one column at a time.",
     },
     {
-      label: "BEAT 3 · THE STRUCTURAL ESCAPE",
-      title: "Tridiagonalization keeps only nearest-neighbor coupling",
-      copy:
-        "Each reflector removes long-range couplings from one row and column. After n−2 steps, the dense interaction graph becomes a chain while the spectrum remains untouched.",
+      label: "Reduction",
+      title: "Keep three diagonals",
+      copy: "Apply a Householder reflection on both sides of the matrix. After n − 2 steps, only the diagonal and its two neighbors can be nonzero.",
       math: "§error T=§known{Q_H}^{§mathsf T}§source A§known{Q_H}",
-      cue: "The dense problem is now an O(n)-storage structured problem.",
+      cue: "The reduced matrix T needs only linear storage.",
     },
     {
-      label: "BEAT 4 · THE PARALLEL TREE",
-      title: "Divide-and-conquer breaks the chain at one edge",
-      copy:
-        "Cutting one tridiagonal edge creates two independent child problems. The missing connection is exactly one rank-one update, so the merge becomes diagonal plus ρzzᵀ.",
+      label: "Divide and conquer",
+      title: "Split the chain in two",
+      copy: "Remove one link and adjust the two neighboring diagonal entries. The resulting subproblems can be solved independently.",
       math: "§known{Q_c}^{§mathsf T}§error T§known{Q_c}=§known{D+§rho zz^{§mathsf T}}",
-      cue: "Parallelism comes from independent children; the rank-one patch is the only reunion.",
+      cue: "A rank-one update restores the removed link and diagonal contributions.",
     },
     {
-      label: "BEAT 5 · THE CONTROLLED REUNION",
-      title: "The merged eigenvalues interlace the poles",
-      copy:
-        "Every dᵢ is a pole of the secular function. For ρ>0 the curve rises monotonically across each gap, giving one root between adjacent poles and one root above the largest pole. Every root is bracketed rather than guessed.",
+      label: "The merge",
+      title: "Find the roots between poles",
+      copy: "After deflation, each remaining diagonal entry is a pole. For positive ρ the function increases between poles, crossing zero once in each gap and once above the last pole.",
       math: "§law{f(§lambda)}=1+§rho§sum_i§frac{z_i^2}{d_i-§lambda}=0",
       mathLines: [
         "§law{f(§lambda)}=1+§rho§sum_i§frac{z_i^2}{d_i-§lambda}",
         "§law{f(§lambda)}=0",
       ],
-      cue: "Interlacing turns a dense eigenvalue merge into safe one-dimensional root searches.",
+      cue: "Each root gives one eigenvalue and can be found independently.",
     },
   ],
 };
@@ -2738,7 +2699,6 @@ const STORIES = {
 let trace = null;
 let timer = null;
 let storyFrame = 0;
-let storyAlgorithm = "";
 let mathQueue = Promise.resolve();
 let renderedAlgorithm = "";
 
@@ -2908,7 +2868,7 @@ function schedule(events, lookahead) {
 }
 
 function makeModelTrace() {
-  const algorithm = $("algorithm").value;
+  const algorithm = algorithmFromLocation();
   const tileCount = Number($("tiles").value);
   if (algorithm === "eigh") {
     return {
@@ -2943,12 +2903,7 @@ function clear(element) {
 }
 
 function kernelColor(kernel) {
-  if (COLORS[kernel]) return COLORS[kernel];
-  let hash = 0;
-  for (const character of kernel) {
-    hash = (hash * 31 + character.charCodeAt(0)) % 360;
-  }
-  return `hsl(${hash} 62% 58%)`;
+  return COLORS[kernel] || "#d4dce7";
 }
 
 function maxTime() {
@@ -2975,7 +2930,7 @@ function mathMarkup(texSource, fallback, inline = false) {
 }
 
 function fitMathBox(element, minimumSize) {
-  if (!element) return;
+  if (!element?.clientWidth) return;
   element.style.removeProperty("font-size");
   const initialSize = Number.parseFloat(getComputedStyle(element).fontSize);
   const available = Math.max(1, element.clientWidth - 3);
@@ -3003,13 +2958,43 @@ function fitMathBox(element, minimumSize) {
 function fitDisplayedMath(scope) {
   if (!scope) return;
   requestAnimationFrame(() => {
-    const compact = window.matchMedia("(max-width: 680px)").matches;
-    scope.querySelectorAll(".story-equation").forEach((element) =>
-      fitMathBox(element, compact ? 22 : 24));
-    scope.querySelectorAll(".hero-equation").forEach((element) =>
-      fitMathBox(element, compact ? 28 : 32));
-    scope.querySelectorAll(".problem-spine-equation").forEach((element) =>
-      fitMathBox(element, compact ? 20 : 21));
+    scope.querySelectorAll(".story-equation-line, .step-formula, .matrix-state-title, .problem-spine-equation, .kernel-phase-math").forEach((element) => fitMathBox(element, 13));
+  });
+}
+
+// The cover and the benchmark charts have no TeX. Only request MathJax
+// when a reader reaches the mathematics, then typeset one section at a time.
+let typesetter;
+function loadTypesetter() {
+  if (!typesetter) {
+    typesetter = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js";
+      script.onload = () => resolve(window.MathJax.startup.promise);
+      script.onerror = () => resolve(false);
+      document.head.append(script);
+    }).catch(() => false);
+  }
+  return typesetter;
+}
+
+const mathObserver = new IntersectionObserver((entries, observer) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting || !target.isConnected) continue;
+    observer.unobserve(target);
+    const section = target.closest(".story-player") || target;
+    loadTypesetter().then((loaded) => {
+      if (loaded === false || !section.isConnected) return;
+      if (section.classList.contains("story-player")) queueStoryMathTypeset($("story-svg"));
+      queueMathTypeset(section);
+    });
+  }
+}, { rootMargin: "-100px 0px 0px" });
+
+function watchMathSections() {
+  mathObserver.disconnect();
+  document.querySelectorAll(".story-equation, .overview, .notation-guide, .lesson, #phase-view, #implementation-card").forEach((section) => {
+    mathObserver.observe(section);
   });
 }
 
@@ -3055,6 +3040,54 @@ function storyText(svg, x, y, text, className = "story-svg-label", anchor = "sta
   }, text);
 }
 
+const STORY_SUBSCRIPTS = {
+  0: "₀", 1: "₁", 2: "₂", 3: "₃", 4: "₄",
+  5: "₅", 6: "₆", 7: "₇", 8: "₈", 9: "₉",
+  "+": "₊", "-": "₋", "(": "₍", ")": "₎",
+  i: "ᵢ", j: "ⱼ", k: "ₖ", n: "ₙ", p: "ₚ", r: "ᵣ", x: "ₓ",
+};
+
+const STORY_SUPERSCRIPTS = {
+  0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴",
+  5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹",
+  "+": "⁺", "-": "⁻", "(": "⁽", ")": "⁾",
+  i: "ⁱ", j: "ʲ", k: "ᵏ", n: "ⁿ", T: "ᵀ",
+};
+
+function storyScriptFallback(value, alphabet, marker) {
+  const rendered = [...value].map((character) => alphabet[character] || character).join("");
+  return rendered === value ? marker + value : rendered;
+}
+
+// Plain-text labels remain readable while the optional TeX renderer loads.
+// Handle only the notation used in the story and matrix callouts.
+function storyMathFallback(tex) {
+  const commands = {
+    ell: "ℓ", beta: "β", tau: "τ", rho: "ρ", alpha: "α", phi: "φ",
+    lambda: "λ", Lambda: "Λ", Delta: "Δ", sum: "∑", cdots: "⋯", cdot: "·",
+    longmapsto: "⟼", longrightarrow: "⟶", leftarrow: "←", to: "→",
+    lVert: "‖", rVert: "‖", lt: "<", gt: ">", ge: "≥", mid: " | ", oplus: "⊕",
+    qquad: "  ", quad: " ", widehat: "̂",
+  };
+  let fallback = decodeTex(tex)
+    .replace(/\\widehat\s*A/g, "Â")
+    .replace(/\\(?:source|solve|known|error|law|mathsf|mathcal|mathrm|text|operatorname)\b\s*/g, "")
+    .replace(/\\([a-zA-Z]+) */g, (match, name) => commands[name] ?? match)
+    .replace(/\\[;, ]/g, " ")
+    .replace(/\\\{/g, "⦃").replace(/\\\}/g, "⦄")
+    .replace(/\^\{([^{}]+)\}/g, (_, value) => storyScriptFallback(value, STORY_SUPERSCRIPTS, "^"))
+    .replace(/_\{([^{}]+)\}/g, (_, value) => storyScriptFallback(value, STORY_SUBSCRIPTS, "_"))
+    .replace(/\^([A-Za-z0-9])/g, (_, value) => storyScriptFallback(value, STORY_SUPERSCRIPTS, "^"))
+    .replace(/_([A-Za-z0-9])/g, (_, value) => storyScriptFallback(value, STORY_SUBSCRIPTS, "_"));
+  for (let pass = 0; pass < 4; pass++) {
+    fallback = fallback
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)")
+      .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
+      .replace(/\{([^{}]*)\}/g, "$1");
+  }
+  return fallback.replaceAll("⦃", "{").replaceAll("⦄", "}").replace(/\s+/g, " ").trim();
+}
+
 function storyMathText(
   svg,
   x,
@@ -3064,20 +3097,70 @@ function storyMathText(
   anchor = "start",
   width = 180,
 ) {
-  const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
-  const foreignObject = svgElement("foreignObject", {
-    x: left,
-    y: y - 28,
-    width,
-    height: 52,
-    class: "story-math-object",
+  const group = svgElement("g", {
+    class: "story-math-object " + className,
+    "data-story-tex": decodeTex(tex),
+    "data-story-x": x,
+    "data-story-y": y,
+    "data-story-width": width,
+    "data-story-anchor": anchor,
+    "aria-hidden": "true",
   });
-  const label = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-  label.className = "story-math-label " + className + " story-math-" + anchor;
-  label.innerHTML = mathMarkup(tex, decodeTex(tex), true);
-  foreignObject.append(label);
-  svg.append(foreignObject);
-  return foreignObject;
+  group.append(svgElement("text", {
+    x,
+    y,
+    class: "story-math-fallback",
+    "text-anchor": anchor,
+  }, storyMathFallback(tex)));
+  svg.append(group);
+  return group;
+}
+
+function placeStoryMathSvg(group, mathSvg) {
+  const viewBox = (mathSvg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
+  if (viewBox.length !== 4 || viewBox.some((value) => !Number.isFinite(value))) return;
+  const [minX, minY, boxWidth, boxHeight] = viewBox;
+  const x = Number(group.dataset.storyX);
+  const baseline = Number(group.dataset.storyY);
+  const availableWidth = Math.max(1, Number(group.dataset.storyWidth) - 4);
+  const fontSize = Number.parseFloat(getComputedStyle(group).fontSize) || 23;
+  const scale = Math.min(fontSize * 0.94 / 1000, availableWidth / boxWidth);
+  const renderedWidth = boxWidth * scale;
+  const renderedHeight = boxHeight * scale;
+  const anchor = group.dataset.storyAnchor;
+  const left = anchor === "middle" ? x - renderedWidth / 2 : anchor === "end" ? x - renderedWidth : x;
+
+  mathSvg.removeAttribute("style");
+  mathSvg.setAttribute("x", String(left));
+  mathSvg.setAttribute("y", String(baseline + minY * scale));
+  mathSvg.setAttribute("width", String(renderedWidth));
+  mathSvg.setAttribute("height", String(renderedHeight));
+  mathSvg.setAttribute("preserveAspectRatio", "xMinYMin meet");
+  mathSvg.setAttribute("class", "story-math-svg");
+  mathSvg.setAttribute("aria-hidden", "true");
+}
+
+function queueStoryMathTypeset(svg) {
+  const objects = [...svg.querySelectorAll(".story-math-object:not(.is-typeset)")];
+  if (!objects.length || !window.MathJax?.startup?.promise) return;
+  mathQueue = mathQueue
+    .catch(() => undefined)
+    .then(() => window.MathJax.startup.promise)
+    .then(async () => {
+      for (const group of objects) {
+        if (!group.isConnected || group.classList.contains("is-typeset")) continue;
+        const output = await window.MathJax.tex2svgPromise(group.dataset.storyTex, { display: false });
+        if (!group.isConnected || group.classList.contains("is-typeset")) continue;
+        const mathSvg = output.querySelector("svg")?.cloneNode(true);
+        if (!mathSvg) continue;
+        placeStoryMathSvg(group, mathSvg);
+        group.append(mathSvg);
+        group.classList.add("is-typeset");
+      }
+    })
+    .catch((error) => {
+      console.warn("Story math kept its native SVG fallback.", error);
+    });
 }
 
 function storyLine(svg, x1, y1, x2, y2, className, arrow = false) {
@@ -3107,47 +3190,34 @@ function storyBase(svg) {
   defs.append(marker);
   svg.append(defs);
   storyShape(svg, "rect", { x: 0, y: 0, width: 760, height: 430, class: "story-background" });
-  for (let x = 40; x < 760; x += 40) {
-    storyLine(svg, x, 0, x, 430, "story-grid-line");
-  }
-  for (let y = 30; y < 430; y += 40) {
-    storyLine(svg, 0, y, 760, y, "story-grid-line");
-  }
 }
 
 function drawCholeskyStory(svg, frame) {
   storyBase(svg);
   if (frame === 0) {
-    storyText(svg, 175, 55, "given SPD matrix", "story-svg-title", "middle");
-    storyText(svg, 585, 55, "recover positive-diagonal L", "story-svg-title", "middle");
-    const aLabels = [["a_{00}", "a_{01}", "a_{02}"], ["a_{01}", "a_{11}", "a_{12}"], ["a_{02}", "a_{12}", "a_{22}"]];
-    aLabels.forEach((row, i) => row.forEach((label, j) => {
-      storyShape(svg, "rect", {
-        x: 100 + j * 52,
-        y: 100 + i * 52,
-        width: 48,
-        height: 48,
-        class: "story-matrix-cell " + (i === j ? "story-source-cell" : ""),
-      });
-      storyMathText(svg, 124 + j * 52, 130 + i * 52, label, "story-matrix-label", "middle", 46);
-    }));
-    storyLine(svg, 292, 176, 421, 176, "story-solve story-draw", true);
-    storyMathText(svg, 356, 150, "A=LL^{§mathsf T}", "story-svg-equation story-law", "middle", 150);
-    const lLabels = [["§ell_{00}", "0", "0"], ["§ell_{10}", "§ell_{11}", "0"], ["§ell_{20}", "§ell_{21}", "§ell_{22}"]];
-    lLabels.forEach((row, i) => row.forEach((label, j) => {
-      const active = j <= i;
-      storyShape(svg, "rect", {
-        x: 478 + j * 52,
-        y: 100 + i * 52,
-        width: 48,
-        height: 48,
-        class: "story-matrix-cell " + (active ? (i === j ? "story-solve-cell" : "story-known-cell") : "story-zero-cell"),
-      });
-      storyMathText(svg, 502 + j * 52, 130 + i * 52, label, "story-matrix-label", "middle", 46);
-    }));
-    storyMathText(svg, 175, 321, "x^{§mathsf T}Ax>0", "story-svg-symbol story-source", "middle", 150);
-    storyMathText(svg, 585, 321, "§ell_{00},§ell_{11},§ell_{22}>0", "story-svg-symbol story-solve", "middle", 190);
-    storyText(svg, 380, 383, "symmetry + positive energy → one canonical triangular factor", "story-svg-caption", "middle");
+    // The leading 3 × 3 block of the same example used in chapter one.
+    const input = window.MatrixWorkedStates.get("cholesky", 0, 0).values;
+    const factor = window.MatrixWorkedStates.get("cholesky", 0, 3).values;
+    [input, factor].forEach((matrix, side) => {
+      const cx = side ? 569 : 191;
+      storyMathText(svg, cx, 68, side ? "L" : "A", "story-factor-name", "middle", 120);
+      storyPath(svg, `M${cx - 111} 97h-16v230h16M${cx + 111} 97h16v230h-16`, "story-brackets");
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          const x = cx + (j - 1) * 78;
+          const y = 139 + i * 73;
+          const zero = side && j > i;
+          const pivot = i === 0 && j === 0;
+          if (pivot) storyShape(svg, "rect", {
+            x: x - 33, y: y - 33, width: 66, height: 66, class: "story-pivot",
+          });
+          storyText(svg, x, y + 13, zero ? "0" : String(matrix[i][j]),
+            "story-number" + (pivot ? " is-pivot" : zero ? " is-zero" : ""), "middle");
+        }
+      }
+      storyText(svg, cx, 383, side ? "Lower triangular" : "Symmetric input", "story-factor-label", "middle");
+    });
+    storyLine(svg, 342, 212, 418, 212, "story-solve story-vector story-draw", true);
     return;
   }
 
@@ -3204,8 +3274,8 @@ function drawCholeskyStory(svg, frame) {
     return;
   }
 
-  storyText(svg, 170, 55, "completed block column", "story-svg-title", "middle");
-  storyText(svg, 575, 55, "unfinished Schur complement", "story-svg-title", "middle");
+  storyText(svg, 205, 55, "Solved columns", "story-svg-title", "middle");
+  storyText(svg, 585, 55, "Schur complement", "story-svg-title", "middle");
   for (let row = 0; row < 6; row += 1) {
     for (let column = 0; column < 6; column += 1) {
       const x = 80 + column * 43;
@@ -3233,7 +3303,7 @@ function drawCholeskyStory(svg, frame) {
     }
   }
   storyMathText(svg, 584, 345, "S=A_{11}-L_{10}L_{10}^{§mathsf T}", "story-svg-equation story-law", "middle", 270);
-  storyText(svg, 584, 383, "independent lower-triangular output tiles", "story-svg-caption", "middle");
+  storyText(svg, 584, 383, "Independent tiles", "story-svg-caption", "middle");
 }
 
 function drawQrStory(svg, frame) {
@@ -3272,7 +3342,7 @@ function drawQrStory(svg, frame) {
   }
 
   if (frame === 2) {
-    storyText(svg, 380, 50, "each reflector is built from the matrix state before it", "story-svg-title", "middle");
+    storyText(svg, 380, 50, "Each step fixes one row", "story-svg-title", "middle");
     const origins = [58, 284, 510];
     origins.forEach((x0, stage) => {
       for (let row = 0; row < 4; row += 1) {
@@ -3295,9 +3365,9 @@ function drawQrStory(svg, frame) {
         storyMathText(svg, x0 + 186, 165, "H_" + stage, "story-svg-symbol story-solve", "middle", 65);
       }
     });
-    storyText(svg, 130, 354, "active tail x₀", "story-svg-caption story-error", "middle");
-    storyText(svg, 356, 354, "row 0 frozen; build x₁", "story-svg-caption story-error", "middle");
-    storyText(svg, 582, 354, "rows 0–1 frozen; build x₂", "story-svg-caption story-error", "middle");
+    storyText(svg, 130, 354, "Column 0", "story-svg-caption story-error", "middle");
+    storyText(svg, 356, 354, "Column 1", "story-svg-caption story-error", "middle");
+    storyText(svg, 582, 354, "Column 2", "story-svg-caption story-error", "middle");
     storyMathText(svg, 380, 405, "H_{j+1}§;§text{depends on}§;H_jA^{(j)}", "story-svg-equation story-known", "middle", 320);
     return;
   }
@@ -3315,7 +3385,7 @@ function drawQrStory(svg, frame) {
     storyMathText(svg, 611, 161, "I-VTV^{§mathsf T}", "story-svg-symbol story-solve", "middle", 150);
     storyText(svg, 611, 205, "same exact motion", "story-svg-caption", "middle");
     storyMathText(svg, 380, 315, "H_0H_1=I-§tau_0v_0v_0^{§mathsf T}-§tau_1v_1v_1^{§mathsf T}+§known{§text{cross-term}}", "story-svg-equation", "middle", 610);
-    storyText(svg, 380, 375, "T is forced by composition; it is not an implementation ornament", "story-svg-caption", "middle");
+    storyText(svg, 380, 375, "T stores the interactions between reflections", "story-svg-caption", "middle");
     return;
   }
 
@@ -3470,41 +3540,35 @@ function drawEighStory(svg, frame) {
 function renderStoryGraphic(algorithm, frame) {
   const svg = $("story-svg");
   if (!svg) return;
-  if (window.MathJax?.typesetClear) {
-    window.MathJax.typesetClear([svg]);
-  }
   if (algorithm === "cholesky") drawCholeskyStory(svg, frame);
   if (algorithm === "qr") drawQrStory(svg, frame);
   if (algorithm === "eigh") drawEighStory(svg, frame);
 }
 
 function renderStoryFrame(typeset = true) {
+  if (typeset) window.MathJax?.typesetClear?.([document.querySelector(".story-player")]);
   const frames = STORIES[trace.algorithm];
   const frame = frames[storyFrame];
-  const beatName = frame.label.split("·").slice(1).join("·").trim();
-  $("story-label").textContent = String(storyFrame + 1).padStart(2, "0") + " / " +
-    String(frames.length).padStart(2, "0") + " · " + beatName;
+  $("story-label").textContent = frame.label;
   $("story-title").textContent = frame.title;
   $("story-copy").innerHTML = richMath(frame.copy);
   $("story-cue").innerHTML = richMath(frame.cue);
-  $("story-counter").textContent = "";
+  $("story-counter").textContent = `${storyFrame + 1} / ${frames.length}`;
   const equationLines = frame.mathLines || [frame.math];
   $("story-equation").innerHTML = equationLines
     .map(
       (line) =>
         '<div class="story-equation-line">' +
-        mathMarkup(line, decodeTex(line)) +
+        mathMarkup(line, escapeMarkup(storyMathFallback(line))) +
         "</div>",
     )
     .join("");
-  $("story-dots").innerHTML = frames
-    .map((_, index) =>
-      '<button type="button" data-story-frame="' + index + '" class="' +
-      (index === storyFrame ? "active" : "") +
-      '" aria-label="Show picture ' + (index + 1) + '"></button>')
-    .join("");
   $("story-prev").disabled = storyFrame === 0;
-  $("story-next").textContent = storyFrame === frames.length - 1 ? "Replay diagrams ↺" : "Next diagram →";
+  const last = storyFrame === frames.length - 1;
+  $("story-next").setAttribute("aria-label", last ? "Replay diagrams" : "Next diagram");
+  $("story-next").innerHTML = last
+    ? '<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>'
+    : arrowIcon("right");
   $("story-prev").onclick = () => {
     storyFrame = Math.max(0, storyFrame - 1);
     renderStoryFrame();
@@ -3514,13 +3578,21 @@ function renderStoryFrame(typeset = true) {
     renderStoryFrame();
   };
   $("story-dots").querySelectorAll("button").forEach((button) => {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.storyFrame) === storyFrame));
     button.onclick = () => {
       storyFrame = Number(button.dataset.storyFrame);
       renderStoryFrame();
     };
   });
   renderStoryGraphic(trace.algorithm, storyFrame);
-  if (typeset) queueMathTypeset(document.querySelector(".story-player"));
+  if (typeset) {
+    const player = document.querySelector(".story-player");
+    loadTypesetter().then(() => {
+      if (!player.isConnected) return;
+      queueStoryMathTypeset($("story-svg"));
+      queueMathTypeset(player);
+    });
+  }
 }
 
 function chapterSpecialDiagram(type) {
@@ -3609,12 +3681,190 @@ function renderLeaderboardCard() {
     `GPU MODE problem ${leaderboard.problemId} ${leaderboard.challenge} B200 ranking, verified ${leaderboard.verified}`;
   $("leaderboard-link").setAttribute(
     "aria-label",
-    `${leaderboard.challenge}: GPU MODE B200 rank ${leaderboard.rank}, ${leaderboard.scoreMs.toFixed(6)} milliseconds, for ${leaderboard.account}`,
+    `#${leaderboard.rank} on GPU MODE. ${leaderboard.challenge}, B200, ${leaderboard.scoreMs.toFixed(6)} milliseconds, for ${leaderboard.account}`,
   );
   $("leaderboard-rank").textContent = `#${leaderboard.rank}`;
-  $("leaderboard-challenge").textContent = leaderboard.challenge;
-  $("leaderboard-account").textContent = leaderboard.account;
-  $("leaderboard-score").textContent = `${leaderboard.scoreMs.toFixed(6)} ms`;
+}
+
+// Render the grids near the reader, keeping the explanation and the
+// formula list available to search and to assistive tools from the start.
+function renderExample(element, index) {
+  const { algorithm, chapter } = element.dataset;
+  const annotation = MATRIX_STEP_MAPS[algorithm][chapter][index];
+  window.MathJax?.typesetClear?.([element]);
+  element.innerHTML = matrixMapMarkup(algorithm, annotation, Number(chapter), index);
+  if (window.MathJax?.startup?.promise) queueMathTypeset(element);
+}
+
+const gridObserver = new IntersectionObserver((entries, observer) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting || !target.isConnected) continue;
+    observer.unobserve(target);
+    if (!target.hasChildNodes()) renderExample(target, 0);
+  }
+}, { rootMargin: "0px 0px 650px" });
+
+function chapterMarkup(algorithm, chapter, chapterIndex) {
+  const { title, lead, body, derivation, flow, specialDiagram } = chapter;
+  const id = `lesson-${algorithm}-${chapterIndex + 1}`;
+  const steps = derivation.map(([equation, note], index) => `
+    <li>
+      <button class="step-choice" type="button" aria-pressed="${index === 0}" aria-controls="${id}-example">
+        <span class="step-number">${index + 1}</span>
+        <span class="step-formula">${mathMarkup(TUTORIAL_MATH[algorithm][chapterIndex][index], equation)}</span>
+        <span class="step-note">${richMath(note)}</span>
+      </button>
+    </li>
+  `).join("");
+  const operations = flow ? `
+    <div class="concept-flow" aria-label="Operation sequence">
+      ${flow.map(([label, name, detail]) => `
+        <div><span>${label}</span><strong>${richMath(name)}</strong><p>${richMath(detail)}</p></div>
+      `).join("")}
+    </div>` : "";
+  return `
+    <section class="lesson" id="${id}">
+      <header class="lesson-header">
+        <p class="section-label">Chapter ${String(chapterIndex + 1).padStart(2, "0")}</p>
+        <h2>${title}</h2>
+        <p class="lesson-lead">${richMath(lead)}</p>
+      </header>
+      <details class="explanation">
+        <summary>Why it works</summary>
+        ${body.map((paragraph) => `<p>${richMath(paragraph)}</p>`).join("")}
+      </details>
+      ${specialDiagram ? `<details class="explanation">
+        <summary>${algorithm === "qr" ? "Compare panel schedules" : "Trace the n = 512 decision tree"}</summary>
+        ${chapterSpecialDiagram(specialDiagram)}</details>` : ""}
+      <section class="derivation" aria-label="Step-by-step derivation">
+        <header>
+          <h3>${chapter.derivationLabel || "Worked example"}</h3>
+          <span class="step-tip">Select a step to update the example</span>
+          <div class="step-controls">
+            <button type="button" aria-label="Previous step" disabled>${arrowIcon("left")}</button>
+            <span aria-live="polite">1 / ${derivation.length}</span>
+            <button type="button" aria-label="Next step">${arrowIcon("right")}</button>
+          </div>
+        </header>
+        <div class="step-layout">
+          <ol>${steps}</ol>
+          <aside id="${id}-example" aria-live="polite" data-chapter="${chapterIndex}" data-algorithm="${algorithm}"></aside>
+        </div>
+      </section>
+      ${operations}
+      <aside class="chapter-result">
+        <strong>${richMath(chapter.resultTitle)}</strong>
+        <p>${richMath(chapter.result)}</p>
+      </aside>
+    </section>`;
+}
+
+function initializeExamples() {
+  gridObserver.disconnect();
+  document.querySelectorAll(".derivation").forEach((section) => {
+    const steps = [...section.querySelectorAll(".step-choice")];
+    const example = section.querySelector("aside");
+    gridObserver.observe(example);
+    const [prev, next] = section.querySelectorAll(".step-controls button");
+    let active = 0;
+    function show(index) {
+      if (index === active) return;
+      steps[active].setAttribute("aria-pressed", "false");
+      active = index;
+      steps[index].setAttribute("aria-pressed", "true");
+      renderExample(example, index);
+      prev.disabled = index === 0;
+      next.disabled = index === steps.length - 1;
+      section.querySelector(".step-controls span").textContent = `${index + 1} / ${steps.length}`;
+      fitDisplayedMath(section);
+    }
+    prev.onclick = () => show(active - 1);
+    next.onclick = () => show(active + 1);
+    steps.forEach((step, index) => {
+      step.onclick = () => show(index);
+    });
+  });
+}
+
+function arrowIcon(direction) {
+  const path = direction === "left" ? "M20 12H4m7-7-7 7 7 7" : "M4 12h16m-7-7 7 7-7 7";
+  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+
+function renderTutorial(algorithm, tutorial) {
+  $("tutorial-toc").innerHTML = `
+    <a href="#visual-story" aria-current="location">Visual intuition</a>
+    ${tutorial.chapters.map((chapter, i) => `
+      <a href="#lesson-${algorithm}-${i + 1}">
+        <span>${String(i + 1).padStart(2, "0")}</span>${chapter.short}
+      </a>`).join("")}
+    <a href="#kernel-focus">Kernel explorer</a>
+    <a href="#evidence">Benchmarks</a>`;
+
+  const notation = tutorial.notation.map(([symbol, meaning], index) => {
+    const [texSource, role] = NOTATION_MATH[algorithm][index];
+    return `<div class="notation-${role}">
+      <dt>${mathMarkup(texSource, symbol, true)}</dt><dd>${richMath(meaning)}</dd>
+    </div>`;
+  }).join("");
+  $("tutorial").innerHTML = `
+    <section id="visual-story" class="visual-story" aria-label="Visual intuition">
+      <header class="story-header">
+        <h2>Visual intuition</h2>
+        <div class="story-controls">
+          <div id="story-dots" aria-label="Visual steps">
+            ${STORIES[algorithm].map((frame, index) => `
+              <button type="button" data-story-frame="${index}" aria-label="Step ${index + 1}. ${frame.title}"></button>
+            `).join("")}
+          </div>
+          <span id="story-counter"></span>
+          <button id="story-prev" type="button" aria-label="Previous diagram">${arrowIcon("left")}</button>
+          <button id="story-next" type="button" aria-label="Next diagram">${arrowIcon("right")}</button>
+        </div>
+      </header>
+      <div class="story-player">
+        <div class="story-narrative" aria-live="polite">
+          <span class="section-label" id="story-label"></span>
+          <h3 id="story-title"></h3>
+          <p id="story-copy"></p>
+          <div id="story-equation" class="story-equation"></div>
+          <p id="story-cue"></p>
+        </div>
+        <div class="story-canvas">
+          <svg id="story-svg" viewBox="0 0 760 430" role="img" aria-labelledby="story-title" aria-describedby="story-copy"></svg>
+        </div>
+      </div>
+      <details class="overview">
+        <summary>${tutorial.question}</summary>
+        <ol class="problem-spine">
+          ${tutorial.framing.map((stage, index) => `
+            <li><span class="step-number">${index + 1}</span>
+              <div><h3>${stage.title}</h3><p>${richMath(stage.detail)}</p></div>
+              <div class="problem-spine-equation">${mathMarkup(stage.math, escapeMarkup(storyMathFallback(stage.math)))}</div>
+            </li>`).join("")}
+        </ol>
+      </details>
+      <details class="notation-guide">
+        <summary>Notation and correctness checks</summary>
+        <ul>${tutorial.invariants.map((item) => `<li>${richMath(item)}</li>`).join("")}</ul>
+        <dl>${notation}</dl>
+      </details>
+    </section>
+    ${tutorial.chapters.map((chapter, index) => chapterMarkup(algorithm, chapter, index)).join("")}
+    ${selectedKernelCasesMarkup(algorithm)}`;
+
+  storyFrame = 0;
+  renderStoryFrame(false);
+  initializeExamples();
+  initializeKernelMicroscope(algorithm);
+  document.querySelectorAll(".tutorial-content details").forEach((element) => {
+    element.ontoggle = () => { if (element.open) fitDisplayedMath(element); };
+  });
+  $("model-title").textContent = algorithm === "eigh" ? "Eigensolver phases" : "Dependency simulator";
+  $("model-intro").textContent = algorithm === "eigh"
+    ? "Follow a dense symmetric matrix through the three stages of a classical eigensolver."
+    : "Replay the blocked algorithm, then enable lookahead to see which tasks overlap. Time is measured in model units. A production kernel can combine several tasks.";
+  if (location.hash) requestAnimationFrame(updateReadingPosition);
 }
 
 function renderImplementation() {
@@ -3629,191 +3879,14 @@ function renderImplementation() {
 
   renderLeaderboardCard();
 
-  $("tutorial-progress").textContent = tutorial.progress;
-  $("tutorial-title").innerHTML = tutorial.title;
-  $("tutorial-subtitle").innerHTML = richMath(tutorial.subtitle);
-  $("tutorial-question").innerHTML = richMath(tutorial.question);
-  $("tutorial-equation").innerHTML = mathMarkup(
-    HERO_MATH[trace.algorithm],
-    tutorial.equation,
-  );
-  $("tutorial-invariants").innerHTML = tutorial.invariants
-    .map((item) => `<li>${richMath(item)}</li>`)
-    .join("");
-  $("problem-spine").innerHTML = tutorial.framing
-    .map((stage) => (
-      "<li>" +
-        "<span>" + stage.label + "</span>" +
-        "<h3>" + stage.title + "</h3>" +
-        "<p>" + richMath(stage.detail) + "</p>" +
-        '<div class="problem-spine-equation">' + mathMarkup(stage.math, decodeTex(stage.math), true) + "</div>" +
-      "</li>"
-    ))
-    .join("");
-  $("tutorial-toc").innerHTML = tutorial.chapters
-    .map(
-      (chapter, index) => `
-        <a href="#lesson-${trace.algorithm}-${index + 1}">
-          <span>${String(index + 1).padStart(2, "0")}</span>
-          ${chapter.title}
-        </a>
-      `,
-    )
-    .join("");
-  $("tutorial-toc").insertAdjacentHTML(
-    "afterbegin",
-    '<a class="toc-visual" href="#visual-story"><span>00</span>The core scientific problem</a>',
-  );
-  $("tutorial-toc").insertAdjacentHTML(
-    "beforeend",
-    '<a class="toc-kernel" href="#kernel-focus"><span>GPU</span>Source-backed kernel microscope</a>',
-  );
-  $("tutorial-toc").insertAdjacentHTML(
-    "beforeend",
-    '<a class="toc-evidence" href="#evidence"><span>DATA</span>Retained GB200 measurement</a>',
-  );
-
-  const notation = tutorial.notation
-    .map(([symbol, meaning], index) => {
-      const [texSource, role] = NOTATION_MATH[trace.algorithm][index];
-      return (
-        '<div class="notation-' + role + '">' +
-          "<dt>" + mathMarkup(texSource, symbol, true) + "</dt>" +
-          "<dd>" + richMath(meaning) + "</dd>" +
-        "</div>"
-      );
-    })
-    .join("");
-
-  const chapters = tutorial.chapters
-    .map((chapter, index) => {
-      const body = chapter.body.map((paragraph) => `<p>${richMath(paragraph)}</p>`).join("");
-      const stepVerbs = ["OBSERVE", "SEPARATE", "ISOLATE", "TRANSFORM", "CERTIFY"];
-      const derivation = chapter.derivation
-        .map(([equation, note], stepIndex) => {
-          const annotation = MATRIX_STEP_MAPS[trace.algorithm][index][stepIndex];
-          return (
-            "<li>" +
-            '<span class="derivation-step">' + (stepIndex + 1) + "</span>" +
-            '<div class="derivation-algebra">' +
-              '<span class="derivation-verb">' + stepVerbs[stepIndex] + "</span>" +
-              '<div class="derivation-equation-shell">' +
-                '<div class="derivation-equation">' +
-                  mathMarkup(
-                    TUTORIAL_MATH[trace.algorithm][index][stepIndex],
-                    equation,
-                  ) +
-                "</div>" +
-              "</div>" +
-              '<p>' + richMath(note) + "</p>" +
-            "</div>" +
-            '<aside class="derivation-side">' +
-              matrixMapMarkup(trace.algorithm, annotation, index, stepIndex) +
-            "</aside>" +
-            "</li>"
-          );
-        })
-        .join("");
-      const flow = chapter.flow
-        ? `
-          <div class="concept-flow" aria-label="Chapter operation flow">
-            ${chapter.flow
-              .map(
-                ([label, title, detail]) => `
-                  <div>
-                    <span>${label}</span>
-                    <strong>${richMath(title)}</strong>
-                    <p>${richMath(detail)}</p>
-                  </div>
-                `,
-              )
-              .join("")}
-          </div>
-        `
-        : "";
-      const specialDiagram = chapter.specialDiagram
-        ? chapterSpecialDiagram(chapter.specialDiagram)
-        : "";
-      const scope = chapter.scope
-        ? '<span class="lesson-scope">' + escapeMarkup(chapter.scope) + "</span>"
-        : "";
-
-      return `
-        <section class="lesson" id="lesson-${trace.algorithm}-${index + 1}">
-          <header class="lesson-header">
-            <p>${chapter.kicker}${scope}</p>
-            <h2>${chapter.title}</h2>
-            <div class="lesson-lead"><span class="lesson-lead-label">THE QUESTION</span>${richMath(chapter.lead)}</div>
-          </header>
-          <div class="lesson-prose">${body}</div>
-          ${specialDiagram}
-          <section class="derivation" aria-label="Step-by-step derivation">
-            <header>
-              <span>${escapeMarkup(chapter.derivationLabel || "DERIVATION")}</span>
-            </header>
-            <ol>${derivation}</ol>
-          </section>
-          ${flow}
-          <aside class="chapter-result">
-            <span>CHAPTER RESULT</span>
-            <div><strong>${richMath(chapter.resultTitle)}</strong><p>${richMath(chapter.result)}</p></div>
-          </aside>
-        </section>
-      `;
-    })
-    .join("");
-
-  const storyMarkup =
-    '<section id="visual-story" class="visual-story">' +
-      '<header class="visual-story-header">' +
-        "<div>" +
-          '<p class="section-label">THE SCIENTIFIC STORY</p>' +
-          "<h2>" + tutorial.storyTitle + "</h2>" +
-        "</div>" +
-        "<p>" + richMath(tutorial.storyIntro) + "</p>" +
-      "</header>" +
-      '<div class="story-player">' +
-        '<div class="story-narrative">' +
-          '<div class="story-progress"><span id="story-label"></span><b id="story-counter"></b></div>' +
-          '<h3 id="story-title"></h3>' +
-          '<p id="story-copy" class="story-copy"></p>' +
-          '<div class="story-equation-shell"><div id="story-equation" class="story-equation"></div></div>' +
-          '<aside><p id="story-cue"></p></aside>' +
-          '<div class="story-controls">' +
-            '<button id="story-prev" type="button">← Previous</button>' +
-            '<div id="story-dots" class="story-dots" aria-label="Visual story frames"></div>' +
-            '<button id="story-next" type="button">Next diagram →</button>' +
-          "</div>" +
-        "</div>" +
-        '<div class="story-canvas">' +
-          '<svg id="story-svg" viewBox="0 0 760 430" role="img" aria-label="Animated mathematical intuition"></svg>' +
-          "<p>Diagram is conceptual; equations carry the exact statement.</p>" +
-        "</div>" +
-      "</div>" +
-    "</section>";
-
-  $("tutorial").innerHTML = `
-    ${storyMarkup}
-    <details class="notation-guide" aria-label="Notation used in this tutorial">
-      <summary><span>SYMBOL GLOSSARY</span><p>Open only when a symbol first becomes necessary.</p></summary>
-      <dl>${notation}</dl>
-    </details>
-    ${chapters}
-    ${selectedKernelCasesMarkup(trace.algorithm)}
-  `;
-  if (storyAlgorithm !== trace.algorithm) {
-    storyAlgorithm = trace.algorithm;
-    storyFrame = 0;
-  }
-  renderStoryFrame(false);
-  initializeKernelMicroscope(trace.algorithm);
+  renderTutorial(trace.algorithm, tutorial);
 
   $("route-algorithm").textContent = trace.algorithm.toUpperCase();
   $("artifact-size").textContent = route.artifactSize;
   $("implementation").innerHTML = `
     <div class="route-explanation">
       <p class="route-summary">${richMath(route.summary)}</p>
-      <p class="route-caveat"><strong>Teaching model versus production:</strong> ${richMath(route.caveat)}</p>
+      <p class="route-caveat"><strong>In production</strong> ${richMath(route.caveat)}</p>
     </div>
     <ol class="route-stages">
       ${route.pipeline
@@ -3833,7 +3906,7 @@ function renderImplementation() {
     </div>
   `;
   document.title = `${trace.algorithm.toUpperCase()} tutorial · Linalg GPU`;
-  queueMathTypeset(document.querySelector("main"));
+  watchMathSections();
 }
 
 function renderMatrix() {
@@ -3847,7 +3920,7 @@ function renderMatrix() {
 
   for (let row = 0; row < tileCount; row += 1) {
     for (let column = 0; column < tileCount; column += 1) {
-      let color = "#3a3b35";
+      let color = "var(--line)";
       for (const item of trace.events) {
         if (
           item.end_us <= doneAt &&
@@ -3927,11 +4000,17 @@ function renderDag() {
   }
 
   const positions = {};
+  const horizontalStep = Math.max(74, 780 / maxLevel);
+  const rows = Math.max(...Object.values(groups).map((items) => items.length));
+  const height = Math.max(125, (rows - 1) * 36);
+  const width = horizontalStep * maxLevel + 120;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height + 80}`);
+  svg.style.minWidth = `${width * .85}px`;
   for (const [level, items] of Object.entries(groups)) {
     items.forEach((item, index) => {
       positions[item.id] = {
-        x: 55 + Number(level) * (780 / maxLevel),
-        y: 45 + index * (340 / Math.max(1, items.length - 1)),
+        x: 55 + Number(level) * horizontalStep,
+        y: 40 + (items.length === 1 ? height / 2 : index * height / (items.length - 1)),
       };
     });
   }
@@ -4002,7 +4081,7 @@ function renderGantt() {
         y1: y + 27,
         x2: x0 + width,
         y2: y + 27,
-        stroke: "#4b4c45",
+        stroke: "var(--line)",
       }),
     );
 
@@ -4043,7 +4122,7 @@ function renderGantt() {
         y1: 20,
         x2: x,
         y2: 30,
-        stroke: "#77766a",
+        stroke: "var(--faint)",
       }),
     );
     svg.append(
@@ -4057,7 +4136,7 @@ function renderGantt() {
 
   $("gantt-title").textContent = "Model schedule";
   $("gantt-caption").textContent =
-    "Generated scheduler output; compare idle gaps and makespan with lookahead";
+    "Compare idle gaps with lookahead on and off.";
 }
 
 function renderEigh() {
@@ -4066,22 +4145,22 @@ function renderEigh() {
       name: "Reduction · A → T",
       detail: "Householder / compact-WY",
       behavior:
-        "Orthogonal similarity compresses dense A to tridiagonal T; blocked transforms move more work toward GEMM.",
-      color: "#303943",
+        "Orthogonal transformations reduce A to tridiagonal T. Grouping them moves more work into matrix multiplication.",
+      color: "#192133",
     },
     {
       name: "Structured solve · T → S",
       detail: "divide-and-conquer / secular roots",
       behavior:
         "The tridiagonal problem has its own dependency structure; divide-and-conquer exposes independent leaves and merge levels.",
-      color: "#39343f",
+      color: "#344360",
     },
     {
       name: "Back-transform · Q = QₕS",
       detail: "reflector replay + certificate",
       behavior:
         "Apply accumulated orthogonal transforms to S, then check spectral residual, ordering, and orthogonality.",
-      color: "#303b37",
+      color: "#2443b7",
     },
   ];
 
@@ -4127,9 +4206,9 @@ function renderTakeaway() {
     $("takeaway").textContent =
       "POTRF and TRSM open one tile column, then SYRK and GEMM spread across the trailing submatrix. With lookahead, the panel lane overlaps update lanes and changes both idle gaps and model makespan.";
   } else {
-    $("takeaway-title").textContent = "Eigh: phases and roofline position are more honest than tiles";
+    $("takeaway-title").textContent = "Three phases of the symmetric eigensolver";
     $("takeaway").textContent =
-      "Separate reduction, the structured eigensolve, and back-transform before discussing each phase's BLAS level and roofline position. Without phase instrumentation, no timing percentages are invented.";
+      "The middle step solves a narrow tridiagonal system. Most of the dense matrix work happens during reduction and back-transformation.";
   }
 }
 
@@ -4146,7 +4225,9 @@ function render() {
   if (renderedAlgorithm !== trace.algorithm) {
     renderImplementation();
     renderedAlgorithm = trace.algorithm;
+    highlightBenchmark();
   }
+  if (!$("model-lab").open) return;
   renderModelNote();
   renderTakeaway();
 
@@ -4171,21 +4252,49 @@ function render() {
   $("time-value").textContent = hasEvents
     ? `${Math.round(cutoff())} / ${Math.round(maxTime())} units`
     : "phase view";
-  highlightBenchmark();
 }
 
+$("model-lab").ontoggle = () => {
+  if ($("model-lab").open) render();
+  else clearInterval(timer);
+};
+
 function rebuildModel() {
+  clearInterval(timer);
   trace = makeModelTrace();
   $("scrubber").value = 1;
   render();
 }
 
-const requestedAlgorithm = new URLSearchParams(window.location.search).get("algorithm");
-if (requestedAlgorithm && ROUTES[requestedAlgorithm]) {
-  $("algorithm").value = requestedAlgorithm;
+function chooseAlgorithm(algorithm) {
+  if (renderedAlgorithm === algorithm) return;
+  rebuildModel();
 }
 
-$("algorithm").onchange = rebuildModel;
+function updateReadingPosition() {
+  const toc = [...$("tutorial-toc").children];
+  const active = toc.filter((link) => $(link.hash.slice(1)).getBoundingClientRect().top <= 155).pop() || toc[0];
+  const primary = ["#kernel-focus", "#evidence"].includes(active.hash) ? active.hash : "#visual-story";
+  for (const link of [...toc, ...$("primary").children]) {
+    if (link === active || (link.parentElement === $("primary") && link.hash === primary)) {
+      if (!link.hasAttribute("aria-current")) link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  const label = $("contents-toggle").querySelector("span");
+  const title = active === toc[0] ? "On this page" : active.lastChild.textContent.trim();
+  if (label.textContent !== title) label.textContent = title;
+}
+let scrollFrame;
+window.addEventListener("scroll", () => {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => {
+    updateReadingPosition();
+    scrollFrame = null;
+  });
+}, { passive: true });
+
 $("tiles").oninput = () => {
   $("tile-value").textContent = `${$("tiles").value}×${$("tiles").value}`;
   rebuildModel();
@@ -4256,13 +4365,13 @@ async function renderBenchmarks() {
     const [snapshot, ...loaded] = await Promise.all([
       loadJson("../results/gb200/gpumode-online-snapshot.json"),
       ...suites.map(async ([algorithm, filename, local]) => (
-        [algorithm, await loadJson(`../results/gb200/${filename}`), local]
+        [algorithm, await loadJson(`../results/gb200/${filename}`), local, filename]
       )),
     ]);
     applyOnlineSnapshot(snapshot);
     renderLeaderboardCard();
     target.innerHTML = loaded
-      .map(([algorithm, rows, local]) => {
+      .map(([algorithm, rows, local, filename]) => {
         const max = Math.max(...rows.map((row) => row.mean_ms));
         const passed = rows.filter(
           (row) => row.status === "pass" && row.correctness === true,
@@ -4284,51 +4393,43 @@ async function renderBenchmarks() {
           : '<span class="evidence-tag">evaluator-compatible</span>';
         const online = snapshot.leaderboards[algorithm];
         const measurementLabel = local
-          ? "LOCAL SUCCESSOR REPLAY"
-          : "RETAINED REPOSITORY CAPTURE";
-        const scoreLabel = local
-          ? "ms · local successor mean geomean"
-          : "ms · retained mean geomean";
+          ? "GB200 · Post-competition build"
+          : "GB200 · Repository build";
+        const scoreLabel = "ms · geometric mean of case times";
         const alignmentNote = algorithm === "cholesky"
-          ? `Cases #00–#14 below preserve the official <code>(batch, n, cond, seed)</code> ordering. GPU MODE exposes ${online.line_count.toLocaleString()} source lines but no source hash, so submission ${online.submission_id} is not claimed to be byte-identical to local artifact <code>${ROUTES.cholesky.hash.slice(0, 12)}…</code>.`
-          : `The placement and online score identify submission ${online.submission_id}; the checked-in repository measurement below remains a separate evidence record.`;
+          ? `Cases #00–#14 follow the official order. The local build includes changes made after the contest. GPU MODE publishes no source hash for verifying an exact match.`
+          : `The leaderboard records competition submission ${online.submission_id}. The chart below measures a separate repository build.`;
         const postCompetition = ROUTES[algorithm].postCompetition;
         const postCompetitionCard = postCompetition
           ? `
             <section class="post-competition-card" aria-label="Post-competition Cholesky optimization">
               <header>
                 <span>POST-COMPETITION SUCCESSOR</span>
-                <strong>Reference-informed route optimization</strong>
+                <strong>Faster updates for large matrices</strong>
               </header>
               <p>After the contest, large-shape routes were reworked using implementation ideas studied from other contestants' solutions, together with retained schedules and generated CUDA.</p>
               <dl>
                 ${postCompetition.routes.map((route) => `
                   <div>
                     <dt>${route.size} CONTROLLED A/B</dt>
-                    <dd>−${route.speedupPct.toFixed(2)}%</dd>
-                    <small>${route.beforeUs.toFixed(3)} → ${route.afterUs.toFixed(3)} µs</small>
+                    <dd>−${route.speedupPct.toFixed(2)}%<br><small>${route.beforeUs.toFixed(3)} → ${route.afterUs.toFixed(3)} µs</small></dd>
                   </div>
                 `).join("")}
                 <div>
                   <dt>LOCAL BEST GEOMEAN</dt>
-                  <dd>${postCompetition.localBestMs.toFixed(6)} ms</dd>
-                  <small>best across the retained 15 rows</small>
+                  <dd>${postCompetition.localBestMs.toFixed(6)} ms<br><small>best across the retained 15 rows</small></dd>
                 </div>
               </dl>
-              <p class="post-competition-boundary">The A/B tests directly establish faster targeted routes. The local best is numerically below the original ${online.score_ms.toFixed(6)} ms online score, but the harness and statistic differ; it is not a new leaderboard result.</p>
+              <p class="post-competition-boundary">The A/B tests measure the two changes above. The local best uses a different harness and statistic, so it cannot replace the ${online.score_ms.toFixed(6)} ms leaderboard score.</p>
             </section>
           `
           : "";
         return `
           <section class="benchmark-suite" data-algorithm="${algorithm}">
-            <header class="suite-head">
-              <span class="suite-name">${algorithm}</span>
-              <span class="suite-context">online competition vs checked-in evidence</span>
-            </header>
             <section class="competition-snapshot" aria-label="Original GPU MODE result">
               <header>
-                <div><span>ORIGINAL GPU MODE RESULT</span><strong>problem ${online.problem_id} · ${online.display_name}</strong></div>
-                <a href="${online.leaderboard_url}" target="_blank" rel="noreferrer">open ranking ↗</a>
+                <div><span>GPU MODE · ${snapshot.verified_on}</span><strong>${online.display_name} · ${online.account}</strong></div>
+                <a href="${online.leaderboard_url}" target="_blank" rel="noreferrer">View ranking ↗</a>
               </header>
               <dl>
                 <div><dt>PLACEMENT</dt><dd>#${online.rank}</dd></div>
@@ -4338,7 +4439,6 @@ async function renderBenchmarks() {
               </dl>
               <p>${alignmentNote}</p>
             </section>
-            ${postCompetitionCard}
             <div class="retained-measurement-head">
               <div><span>${measurementLabel}</span><small>sha256 ${ROUTES[algorithm].hash.slice(0, 12)}…</small></div>
               ${boundary}
@@ -4347,8 +4447,13 @@ async function renderBenchmarks() {
               <strong>${geomean.toFixed(4)}</strong>
               <span>${scoreLabel}</span>
             </div>
-            <p class="suite-pass">${passed}/${rows.length} retained rows pass correctness</p>
-            <div class="bench-list">${bars}</div>
+            <p class="suite-pass">${passed} of ${rows.length} cases passed correctness checks.</p>
+            <div class="bench-list">
+              <header><span>${local ? "Case · batch · size · condition · seed" : "Batch · size · profile"}</span><span>Mean time</span></header>
+              ${bars}
+            </div>
+            <a class="raw-data" href="../results/gb200/${filename}">View raw measurements ↗</a>
+            ${postCompetitionCard || `<p class="credit">${ROUTES[algorithm].summary}</p>`}
           </section>
         `;
       })
@@ -4362,8 +4467,18 @@ async function renderBenchmarks() {
 }
 
 validateTutorialSchemas();
-rebuildModel();
-renderBenchmarks();
+chooseAlgorithm(algorithmFromLocation());
+window.addEventListener("algorithmchange", () => chooseAlgorithm(algorithmFromLocation()));
+// Bookmarked fragments can precede the dynamic chapter markup.
+if (location.hash && location.hash !== "#top") {
+  $(location.hash.slice(1))?.scrollIntoView();
+}
+const benchmarkObserver = new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  renderBenchmarks();
+}, { rootMargin: "900px 0px" });
+benchmarkObserver.observe($("evidence"));
 
 let mathFitFrame = 0;
 window.addEventListener("resize", () => {
